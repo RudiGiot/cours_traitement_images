@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; Opérations ponctuelles – Traitement d'Images</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./06_operations_voisinage.html" rel="next">
+<link href="./04_operations_statistiques.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-fd437c11ef914449285a5c26e0daa494.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03_operations_geometriques.html">II. Traitements de Base</a></li><li class="breadcrumb-item"><a href="./05_operations_pixel_vers_pixel.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations ponctuelles</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Traitement d’Images</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Une introduction au traitement d’images</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Fondamentaux</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_images_numeriques.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Images numériques</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_codage_couleurs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Le codage des couleurs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Traitements de Base</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_operations_geometriques.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_operations_statistiques.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Opérations statistiques</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_operations_pixel_vers_pixel.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations ponctuelles</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_operations_voisinage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_operations_morphologiques.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Opérations morphologiques</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_labellistation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Labellisation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Cas d’Utilisation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_use_cases_industrie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Use cases</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#opérations-monadiques" id="toc-opérations-monadiques" class="nav-link active" data-scroll-target="#opérations-monadiques"><span class="header-section-number">5.1</span> Opérations monadiques</a></li>
+  <li><a href="#opérations-dyadiques" id="toc-opérations-dyadiques" class="nav-link" data-scroll-target="#opérations-dyadiques"><span class="header-section-number">5.2</span> Opérations dyadiques</a></li>
+  <li><a href="#opérations-arithmétiques-dyadiques" id="toc-opérations-arithmétiques-dyadiques" class="nav-link" data-scroll-target="#opérations-arithmétiques-dyadiques"><span class="header-section-number">5.3</span> Opérations arithmétiques (Dyadiques)</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03_operations_geometriques.html">II. Traitements de Base</a></li><li class="breadcrumb-item"><a href="./05_operations_pixel_vers_pixel.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations ponctuelles</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations ponctuelles</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Les « opérations ponctuelles », également appelées opérations « pixel vers pixel », sont des transformations d’images dans lesquelles les valeurs des pixels individuels sont modifiées selon une opération notée :</p>
+<p><span class="math display">\[g(n,m) = T_{n,m}(f(n,m))\]</span></p>
+<p><em>(si l’opérateur <span class="math inline">\(T_{n,m}\)</span> dépend de la position du pixel)</em></p>
+<p>ou par :</p>
+<p><span class="math display">\[g(n,m) = T(f(n,m))\]</span></p>
+<p><em>(si la règle ne dépend pas de la position)</em></p>
+<hr>
+<section id="opérations-monadiques" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="opérations-monadiques"><span class="header-section-number">5.1</span> Opérations monadiques</h2>
+<p>Les opérations monadiques (ou unaires) sont des opérations pixel par pixel n’utilisant qu’une seule image en opérande.</p>
+<section id="le-seuillage-thresholding" class="level3" data-number="5.1.1">
+<h3 data-number="5.1.1" class="anchored" data-anchor-id="le-seuillage-thresholding"><span class="header-section-number">5.1.1</span> Le seuillage (Thresholding)</h3>
+<p>L’un des besoins les plus courants en transformation de pixels est la génération d’une représentation binaire d’une image. Les applications évidentes sont l’impression et l’analyse d’images. Cela consiste simplement à attribuer à chaque pixel un bit <span class="math inline">\(0\)</span> ou un bit <span class="math inline">\(1\)</span> (noir ou blanc). De nombreuses techniques existent (essentiellement pour l’impression), mais la plus simple consiste à définir un seuil. Si la valeur du pixel est supérieure au seuil, le bit devient <span class="math inline">\(1\)</span>, sinon il devient <span class="math inline">\(0\)</span>.</p>
+<p>Pour une image d’entrée <span class="math inline">\(u_{n,m}\)</span> et un seuil défini <span class="math inline">\(t\)</span>, l’opération ponctuelle de binarisation génère une image de sortie <span class="math inline">\(v_{n,m}\)</span> (composée classiquement de valeurs binaires 0 et 1) selon la règle mathématique suivante :</p>
+<p><span class="math display">\[v_{n,m} = \begin{cases}  1 &amp; \text{si } u_{n,m} &gt; t \\  0 &amp; \text{si } u_{n,m} \le t  \end{cases}\]</span></p>
+<p><em>(Note : Dans la pratique informatique sur 8 bits, comme illustré dans l’exemple de votre matrice, la valeur maximale 1 est généralement rééchelonnée à 255 pour correspondre au blanc pur).</em></p>
+<p>L’histogramme ou la projection peut nous aider à trouver une valeur de seuil. En regardant notre exemple précédent, il semble qu’une valeur située entre <span class="math inline">\(120\)</span> et <span class="math inline">\(240\)</span> sera probablement le bon seuil pour binariser cette image.</p>
+<p><strong>Exemple d’application d’un seuil de 180 :</strong></p>
+<pre class="text"><code>  0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+  0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+  0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+  0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0
+  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255
+  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255
+  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255
+  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255
+  0   0   0   0   0   0   0   0   0  255 255 255 255 255   0 255 255 255
+  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255
+  0   0   0   0   0   0   0   0   0  255 255   0 255 255 255 255 255 255
+  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255
+  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255
+</code></pre>
+</section>
+<section id="les-tables-de-correspondance-lut---look-up-tables" class="level3" data-number="5.1.2">
+<h3 data-number="5.1.2" class="anchored" data-anchor-id="les-tables-de-correspondance-lut---look-up-tables"><span class="header-section-number">5.1.2</span> Les tables de correspondance (LUT - Look Up Tables)</h3>
+<p>Ces tables de correspondance permettent d’associer une valeur d’entrée à une valeur de sortie. La fonction <span class="math inline">\(T\)</span> est utilisée pour faire la liaison, permettant de modifier chaque valeur de pixel exactement selon nos besoins. Si nous traitons une image couleur, nous utiliserons trois tables (selon le mode de représentation TSL, RVB, etc.).</p>
+<p>Sur une image en niveaux de gris non modifiée par une LUT, la fonction de transfert serait une simple ligne inclinée à 45°. Une LUT qui inverse l’image (effet négatif) serait représentée par une ligne inclinée à -45°.</p>
+<p>Les avantages de l’utilisation d’une LUT par rapport à d’autres implémentations sont sa flexibilité et sa rapidité. Il suffit de recharger la table pour modifier l’opération. De plus, la LUT est une méthode très rapide puisqu’elle ne nécessite qu’un seul adressage indirect par pixel en mémoire.</p>
+<p>Cette implémentation peut également être matérielle. Les circuits de sortie vidéo d’un système de vision industrielle sont souvent équipés de LUT matérielles, permettant de manipuler les contrastes et les couleurs instantanément.</p>
+<p><strong>Exemples de LUT :</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Nom de l’opération</th>
+<th>Description mathématique</th>
+<th>Paramètres</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Seuillage</strong> (Thresholding)</td>
+<td><span class="math inline">\(g(x,y) = \begin{cases} 255 &amp; \text{si } f(x,y) &gt; t \\ 0 &amp; \text{sinon} \end{cases}\)</span></td>
+<td><span class="math inline">\(t\)</span> : seuil</td>
+</tr>
+<tr class="even">
+<td><strong>Seuillage multiple</strong> (Multi-thresholding)</td>
+<td>Différents paliers de sortie conditionnés</td>
+<td><span class="math inline">\(t_i\)</span> : i-ème seuil, <span class="math inline">\(l_i\)</span> : i-ème niveau (<span class="math inline">\(t_i &lt; t_{i+1}\)</span>)</td>
+</tr>
+<tr class="odd">
+<td><strong>Plancher</strong> (Floor)</td>
+<td><span class="math inline">\(g(x,y) = \max(f(x,y), c_f)\)</span></td>
+<td><span class="math inline">\(c_f\)</span> : plancher</td>
+</tr>
+<tr class="even">
+<td><strong>Plafond</strong> (Ceiling)</td>
+<td><span class="math inline">\(g(x,y) = \min(f(x,y), c_c)\)</span></td>
+<td><span class="math inline">\(c_c\)</span> : plafond</td>
+</tr>
+<tr class="odd">
+<td><strong>Écrêtage</strong> (Clip)</td>
+<td><span class="math inline">\(g(x,y) = \min(\max(f(x,y), c_f), c_c)\)</span></td>
+<td><span class="math inline">\(c_f\)</span> : plancher, <span class="math inline">\(c_c\)</span> : plafond</td>
+</tr>
+<tr class="even">
+<td><strong>Décalage</strong> (Offset)</td>
+<td><span class="math inline">\(g(x,y) = f(x,y) + \text{offset}\)</span></td>
+<td>offset</td>
+</tr>
+<tr class="odd">
+<td><strong>Mise à l’échelle</strong> (Scale)</td>
+<td><span class="math inline">\(g(x,y) = \text{scale} \times f(x,y)\)</span></td>
+<td>scale</td>
+</tr>
+<tr class="even">
+<td><strong>Carré</strong> (Square)</td>
+<td><span class="math inline">\(g(x,y) = f(x,y)^2\)</span></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><strong>Racine carrée</strong> (Square root)</td>
+<td><span class="math inline">\(g(x,y) = \sqrt{f(x,y)}\)</span></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<div id="fig-exemples-lut" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-exemples-lut-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images_dans_le_cours/lut.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-exemples-lut-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.1: Représentations graphiques de quatre opérations ponctuelles (LUT) usuelles. L’axe des abscisses représente l’intensité du pixel en entrée (<span class="math inline">\(u\)</span>), et l’axe des ordonnées l’intensité recalculée en sortie (<span class="math inline">\(v\)</span>).
+</figcaption>
+</figure>
+</div>
+<p>Dans OpenCV, l’opération vectorisée de LUT s’effectue grâce à la fonction :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>img_modifiee <span class="op">=</span> cv2.LUT(img_source, table_lut)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="exercice-1-linversion-dimage-le-négatif" class="level3" data-number="5.1.3">
+<h3 data-number="5.1.3" class="anchored" data-anchor-id="exercice-1-linversion-dimage-le-négatif"><span class="header-section-number">5.1.3</span> Exercice 1 : L’inversion d’image (Le Négatif)</h3>
+<p>L’inversion vidéo (ou négatif) d’une image consiste à remplacer le noir par du blanc, et inversement. Mathématiquement, la nouvelle valeur d’un pixel <span class="math inline">\(p'\)</span> à partir de sa valeur d’origine <span class="math inline">\(p\)</span> est : <span class="math inline">\(p' = 255 - p\)</span>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercice : Création d’une LUT simple
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>En utilisant la bibliothèque NumPy, générez un tableau de 256 éléments (de type <code>uint8</code>) qui contiendra notre LUT.</li>
+<li>Remplissez ce tableau pour qu’à l’indice <code>0</code>, la valeur stockée soit <code>255</code>, et qu’à l’indice <code>255</code>, la valeur stockée soit <code>0</code>.</li>
+<li>Appliquez cette LUT sur une image de votre choix avec <code>cv2.LUT()</code> et affichez le résultat.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Voir un indice pour la création du tableau NumPy
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Vous pouvez créer la table de base avec <code>lut = np.arange(256, dtype=np.uint8)</code> puis appliquer votre opération vectorielle directement sur ce tableau de 256 valeurs avant de le passer à <code>cv2.LUT</code>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="exercice-2-la-correction-gamma-et-le-benchmarking" class="level3" data-number="5.1.4">
+<h3 data-number="5.1.4" class="anchored" data-anchor-id="exercice-2-la-correction-gamma-et-le-benchmarking"><span class="header-section-number">5.1.4</span> Exercice 2 : La Correction Gamma et le “Benchmarking”</h3>
+<p>La correction Gamma est une transformation non-linéaire utilisée pour corriger la luminance d’une image (notamment pour l’adapter à la perception de l’œil humain ou aux caractéristiques d’un écran). La formule appliquée à chaque pixel d’intensité <span class="math inline">\(I\)</span> est :</p>
+<p><span class="math display">\[O = 255 \times \left( \frac{I}{255} \right)^{\gamma}\]</span></p>
+<p><em>(Si <span class="math inline">\(\gamma &lt; 1\)</span>, l’image s’éclaircit. Si <span class="math inline">\(\gamma &gt; 1\)</span>, l’image s’assombrit).</em></p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercice : Preuve de l’optimisation (Benchmark)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Votre objectif est de prouver empiriquement l’avantage algorithmique des LUTs.</p>
+<ol type="1">
+<li><strong>Méthode naïve :</strong> Écrivez une fonction qui parcourt l’image avec une double boucle <code>for</code> (lignes, colonnes) et applique la formule mathématique du Gamma sur chaque pixel un par un avec <code>math.pow()</code>.</li>
+<li><strong>Méthode optimisée :</strong> Créez un tableau LUT de 256 valeurs contenant les résultats précalculés de la formule Gamma, puis appliquez-le avec <code>cv2.LUT()</code>.</li>
+<li><strong>Benchmark :</strong> Utilisez le module Python <code>time</code> pour chronométrer l’exécution des deux méthodes sur une grande image haute résolution (ex: 4K). Calculez le ratio d’accélération (Speedup). Que concluez-vous sur l’implémentation industrielle du traitement d’images ?</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="exercice-3-limagerie-thermique-pseudo-couleurs" class="level3" data-number="5.1.5">
+<h3 data-number="5.1.5" class="anchored" data-anchor-id="exercice-3-limagerie-thermique-pseudo-couleurs"><span class="header-section-number">5.1.5</span> Exercice 3 : L’imagerie thermique (Pseudo-couleurs)</h3>
+<p>Une autre utilisation majeure des LUTs se trouve en imagerie médicale (radiographie) ou industrielle (caméras thermiques). Ces capteurs produisent des images en niveaux de gris (1 canal). L’œil humain distinguant beaucoup plus de nuances de couleurs que de nuances de gris, on applique une “Fausse couleur” (Pseudo-color) pour mettre en évidence certaines plages de valeurs.</p>
+<p>Dans ce cas, la LUT ne remplace pas un gris par un autre gris, mais associe à chaque valeur de gris (de 0 à 255) un triplet <span class="math inline">\((Bleu, Vert, Rouge)\)</span>. L’image de sortie devient alors une image couleur à 3 canaux.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercice : Les Colormaps
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>OpenCV propose des LUTs de pseudo-couleurs prêtes à l’emploi via la fonction <code>cv2.applyColorMap()</code>.</p>
+<ol type="1">
+<li>Chargez une image en niveaux de gris.</li>
+<li>Utilisez la fonction <code>cv2.applyColorMap()</code> avec la constante <code>cv2.COLORMAP_JET</code> (qui fait passer les valeurs sombres en bleu et les valeurs claires en rouge).</li>
+<li>Sauvegardez le résultat. C’est exactement le principe utilisé par les caméras thermiques (ex: FLIR) pour afficher la chaleur sur les chantiers ou les circuits imprimés industriels.</li>
+<li>(<em>Optionnel</em>) Cherchez dans la documentation OpenCV les autres tables de correspondance disponibles (comme <code>COLORMAP_HOT</code> ou <code>COLORMAP_BONE</code>) et testez-les.</li>
+</ol>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="opérations-dyadiques" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="opérations-dyadiques"><span class="header-section-number">5.2</span> Opérations dyadiques</h2>
+<p>Les opérations dyadiques sont des opérations pixel par pixel impliquant deux images opérandes (les deux images sont supposées avoir même largeur et même hauteur) :</p>
+<p><span class="math display">\[g(x,y) = f_1(x,y) \circ f_2(x,y) \quad (6.3)\]</span></p>
+</section>
+<section id="opérations-arithmétiques-dyadiques" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="opérations-arithmétiques-dyadiques"><span class="header-section-number">5.3</span> Opérations arithmétiques (Dyadiques)</h2>
+<p>Contrairement aux opérations ponctuelles classiques qui transforment un pixel en fonction de sa propre valeur, les opérations dyadiques prennent en entrée <strong>deux images</strong> (de mêmes dimensions) pour produire une troisième image, en combinant mathématiquement leurs pixels correspondants : <span class="math display">\[I_{out}(x,y) = I_1(x,y) \text{ [opérateur] } I_2(x,y)\]</span></p>
+<p>Bien que triviales d’un point de vue mathématique, ces opérations constituent le socle de nombreuses applications de pointe en vision par ordinateur.</p>
+<section id="laddition-réduction-de-bruit-image-averaging" class="level3" data-number="5.3.1">
+<h3 data-number="5.3.1" class="anchored" data-anchor-id="laddition-réduction-de-bruit-image-averaging"><span class="header-section-number">5.3.1</span> L’Addition : Réduction de Bruit (Image Averaging)</h3>
+<p>L’addition de deux images (ou plus) est très utilisée pour le débruitage en astrophotographie, en imagerie médicale (rayons X), ou en photographie de nuit sur smartphone (mode “Night Sight”). La somme de deux images est calculée par l’addition des valeurs des pixels correspondants de chaque image. Nous pouvons éventuellement attribuer un facteur d’échelle à chaque image (<span class="math inline">\(s_1\)</span> et <span class="math inline">\(s_2\)</span>) :</p>
+<p><span class="math display">\[g(x,y) = s_1 f_1(x,y) + s_2 f_2(x,y) \quad (6.4)\]</span></p>
+<p><strong>Exemple d’utilisation :</strong> En télévision on utilise souvent l’incrustation vidéo qui consiste à mettre un présentateur devant un fond vert pour pouvoir remplacer ce fond par une autre image. Vous pouvez donc essayer de réaliser cet “effet” avec les images :</p>
+<p><strong>Exemple d’utilisation en industrie :</strong> Les capteurs numériques génèrent un “bruit thermique” aléatoire. Ce bruit (une sorte de grésillement sur l’image) change à chaque capture, tandis que l’objet réel photographié reste constant. Si l’on photographie une même scène <span class="math inline">\(N\)</span> fois de suite très rapidement, et que l’on additionne ces images (puis qu’on divise la somme par <span class="math inline">\(N\)</span> pour faire une moyenne), le signal réel de l’objet s’accumule, tandis que le bruit aléatoire s’annule statistiquement (sa moyenne tend vers zéro). On obtient alors une image finale extrêmement nette dans des conditions de très faible luminosité.</p>
+<p><em>Exemple OpenCV :</em> <code>cv2.addWeighted(img1, 0.5, img2, 0.5, 0)</code> permet d’additionner deux images avec un poids égal de 50%.</p>
+</section>
+<section id="la-soustraction-détection-de-mouvement-et-de-défauts" class="level3" data-number="5.3.2">
+<h3 data-number="5.3.2" class="anchored" data-anchor-id="la-soustraction-détection-de-mouvement-et-de-défauts"><span class="header-section-number">5.3.2</span> La Soustraction : Détection de mouvement et de défauts</h3>
+<p>La soustraction (<span class="math inline">\(I_1 - I_2\)</span>) calcule la différence absolue entre deux images. C’est sans doute l’opération dyadique la plus utilisée dans l’industrie.</p>
+<p><strong>Exemples concrets d’utilisation :</strong> * <strong>Détection d’intrusion (Vidéosurveillance) :</strong> On capture l’image d’un parking vide (l’image de fond ou <em>background</em>). Chaque nouvelle image provenant de la caméra se voit soustraire cette image de fond. Si le résultat est proche de zéro (noir), rien n’a bougé. Si une silhouette apparaît en blanc dans l’image résultante, cela signifie qu’un objet (une personne, une voiture) vient de s’ajouter à la scène. * <strong>Contrôle Qualité (Vision Industrielle) :</strong> Sur une ligne de production, on compare la photographie d’un circuit imprimé sortant de l’usine avec la photographie de la “pièce parfaite de référence” (le Golden Master). La soustraction des deux images fera ressortir instantanément le moindre défaut (un composant manquant ou une soudure mal placée). * <strong>Imagerie médicale (Angiographie) :</strong> On prend une radio des vaisseaux sanguins avant l’injection d’un produit de contraste, puis une seconde après l’injection. La soustraction de la première image par la seconde fait disparaître les os et les tissus, ne laissant apparaître avec une clarté absolue que le réseau sanguin rempli par le produit.</p>
+<p><em>Attention :</em> En traitement d’images 8 bits, il ne peut pas y avoir de pixels négatifs. On utilise généralement la valeur absolue de la soustraction : <code>cv2.absdiff(img1, img2)</code>.</p>
+</section>
+<section id="la-multiplication-le-masquage-image-masking" class="level3" data-number="5.3.3">
+<h3 data-number="5.3.3" class="anchored" data-anchor-id="la-multiplication-le-masquage-image-masking"><span class="header-section-number">5.3.3</span> La Multiplication : Le Masquage (Image Masking)</h3>
+<p>La multiplication pixel par pixel n’est quasiment jamais utilisée entre deux vraies photographies (le résultat serait visuellement chaotique et sombre). Son intérêt réside dans la multiplication d’une photographie par un <strong>masque binaire</strong>.</p>
+<p><strong>L’intérêt concret :</strong> Un masque binaire est une image contenant uniquement des pixels noirs (valeur logique <span class="math inline">\(0\)</span>) et des pixels blancs (valeur logique <span class="math inline">\(1\)</span>). En multipliant une photographie par ce masque, les zones correspondant au blanc (<span class="math inline">\(I(x,y) \times 1 = I(x,y)\)</span>) sont conservées intactes, tandis que les zones correspondant au noir (<span class="math inline">\(I(x,y) \times 0 = 0\)</span>) sont totalement effacées.</p>
+<p>C’est la base du : * <strong>Détourage et composition (Chroma Keying) :</strong> La technologie du fond vert au cinéma. Une fois le vert identifié, on génère un masque binaire pour multiplier et effacer le fond, avant d’additionner un nouveau décor. * <strong>Traitement localisé (Region of Interest - ROI) :</strong> En imagerie satellitaire, si un algorithme doit analyser uniquement l’eau, on multiplie la vue satellite par un masque géographique qui met les terres émergées à zéro. L’algorithme ne traitera ensuite que les pixels non nuls, économisant ainsi des temps de calcul massifs.</p>
+</section>
+<section id="le-minimum-et-le-maximum-fusion-sélective" class="level3" data-number="5.3.4">
+<h3 data-number="5.3.4" class="anchored" data-anchor-id="le-minimum-et-le-maximum-fusion-sélective"><span class="header-section-number">5.3.4</span> Le Minimum et le Maximum (Fusion sélective)</h3>
+<p>Ces opérations découlent d’une comparaison entre deux images ou plus. Cela peut être utilisé, par exemple, pour extraire les valeurs maximales et minimales apparaissant au sein d’une séquence vidéo d’un objet filmé sur une période donnée.</p>
+<p><span class="math display">\[g(x,y) = \min(f_1(x,y), f_2(x,y)) \quad (6.5)\]</span></p>
+<p><span class="math display">\[g(x,y) = \max(f_1(x,y), f_2(x,y)) \quad (6.6)\]</span></p>
+<p><strong>Exemples concrets :</strong></p>
+<ul>
+<li><strong>Le Maximum (Génération de filés d’étoiles / Star Trails) :</strong> En astrophotographie, si l’on prend des centaines de photos du ciel nocturne depuis un trépied fixe, la Terre tourne mais le fond du ciel reste noir. En appliquant un opérateur <code>MAX</code> sur toute la pile d’images, on ne conserve à chaque position que le pixel le plus lumineux (l’étoile). Le résultat est une image montrant la trajectoire circulaire des étoiles sans pour autant surexposer le ciel de fond (ce qui arriverait avec une simple addition).</li>
+<li><strong>Le Minimum (Extraction de fond) :</strong> À l’inverse, imaginez une caméra filmant une rue passante en plein jour. Si l’on compile 100 images de cette rue avec l’opérateur <code>MIN</code>, les voitures blanches ou claires qui passent seront ignorées au profit de l’asphalte gris foncé qui se trouve derrière elles. C’est une technique redoutable pour “effacer” les objets clairs en mouvement et reconstituer le décor vide.</li>
+</ul>
+<p><em>Exemples OpenCV :</em> <code>cv2.max(img1, img2)</code> et <code>cv2.min(img1, img2)</code>.</p>
+</section>
+<section id="les-opérateurs-logiques-and-or-xor" class="level3" data-number="5.3.5">
+<h3 data-number="5.3.5" class="anchored" data-anchor-id="les-opérateurs-logiques-and-or-xor"><span class="header-section-number">5.3.5</span> Les Opérateurs Logiques (AND, OR, XOR)</h3>
+<p>Tout comme les opérations arithmétiques standard, les opérations logiques bit à bit (bitwise) peuvent être appliquées pixel par pixel. Celles-ci incluent les opérateurs ET (AND), OU (OR), OU exclusif (XOR) et NON (NOT). Dans chaque cas, l’opération s’applique bit à bit sur les pixels correspondants et le résultat est placé à la position identique dans l’image résultante.</p>
+<p>En traitement d’images, on les utilise donc presque exclusivement sur des <strong>images binaires</strong> (noir et blanc).</p>
+<p>Pour un informaticien, ces opérations sont fondamentales car elles sont exécutées directement par l’ALU (Unité Arithmétique et Logique) du processeur. Elles sont donc infiniment plus rapides qu’une multiplication arithmétique.</p>
+<p><strong>L’intérêt concret de l’opérateur ET (AND) : L’Extraction optimisée</strong></p>
+<p>L’opérateur <code>AND</code> logique est la méthode standard dans l’industrie pour appliquer un masque (plutôt que la multiplication abordée précédemment). * <span class="math inline">\(1 \text{ AND } 1 = 1\)</span> (Le pixel est conservé) * <span class="math inline">\(1 \text{ AND } 0 = 0\)</span> (Le pixel est effacé) * <em>Application :</em> Pour isoler un visage détecté par un algorithme IA, on crée un masque binaire en forme d’ellipse autour du visage. Un simple <code>cv2.bitwise_and(img_originale, img_originale, mask=masque_visage)</code> permet de mettre à zéro tout le reste de l’image de manière ultra-optimisée, préparant l’image pour un algorithme de reconnaissance faciale.</p>
+<p><strong>L’intérêt concret de l’opérateur OU (OR) : La fusion de masques</strong></p>
+<p>L’opérateur <code>OR</code> permet d’additionner des conditions géométriques ou des régions d’intérêt. * <em>Application :</em> Supposons qu’un algorithme de vision pour véhicule autonome génère un masque binaire contenant les piétons (Masque A) et un autre algorithme génère un masque contenant les cyclistes (Masque B). Pour obtenir la carte globale des “humains à éviter”, on ne fait pas une addition mathématique (qui risquerait de créer des dépassements de capacité si un piéton et un vélo se superposent), on utilise un OU logique : <code>cv2.bitwise_or(masque_A, masque_B)</code>. Les deux régions fusionnent parfaitement.</p>
+<p><strong>L’intérêt concret du OU EXCLUSIF (XOR) : La détection de changement</strong></p>
+<p>L’opérateur <code>XOR</code> renvoie vrai uniquement si les deux pixels sont différents. * <em>Application :</em> Si on compare le masque binaire d’une tumeur médicale généré au mois de janvier avec celui du même patient au mois de mars, un <code>cv2.bitwise_xor(masque_janvier, masque_mars)</code> affichera uniquement les zones où la tumeur a grossi ou rétréci. Les zones restées identiques (qu’elles soient de la tumeur ou du tissu sain) s’annuleront et deviendront noires.</p>
+</section>
+<section id="cas-détude-lincrustation-sur-fond-vert-chroma-keying" class="level3" data-number="5.3.6">
+<h3 data-number="5.3.6" class="anchored" data-anchor-id="cas-détude-lincrustation-sur-fond-vert-chroma-keying"><span class="header-section-number">5.3.6</span> Cas d’étude : L’incrustation sur fond vert (Chroma Keying)</h3>
+<p>L’incrustation vidéo sur fond vert (<em>Chroma Keying</em>) constitue une synthèse concrète des opérations dyadiques. Elle combine le <strong>masquage logique (<code>AND</code>)</strong>, l’<strong>inversion (<code>NOT</code>)</strong> et la <strong>fusion (<code>ADD</code> ou <code>OR</code>)</strong> pour composer une scène finale à partir de deux sources distinctes : l’image d’avant-plan <span class="math inline">\(I_{fg}\)</span> (le sujet filmé devant un fond vert) et l’image d’arrière-plan <span class="math inline">\(I_{bg}\)</span> (le nouveau décor), de dimensions strictement identiques.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Pourquoi un fond vert (et pas rouge ou jaune) ?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Ce choix repose sur deux contraintes techniques : 1. <strong>Biologique :</strong> Le vert pur est la couleur la plus éloignée des teintes naturelles de la peau humaine (riches en rouge et jaune), ce qui facilite la séparation chromatique. 2. <strong>Matérielle (Capteur Bayer) :</strong> Les capteurs de caméras numériques disposent de deux fois plus de photosites sensibles au vert qu’au rouge ou au bleu (matrice RGGB). Le canal vert offre donc une meilleure résolution spatiale et moins de bruit numérique, produisant des contours de découpe plus propres.</p>
+</div>
+</div>
+<section id="formulation-logique-masque-binaire" class="level4" data-number="5.3.6.1">
+<h4 data-number="5.3.6.1" class="anchored" data-anchor-id="formulation-logique-masque-binaire"><span class="header-section-number">5.3.6.1</span> Formulation logique (Masque binaire)</h4>
+<p>À partir de l’image <span class="math inline">\(I_{fg}\)</span>, on génère d’abord un masque binaire <span class="math inline">\(M\)</span> où les pixels du fond vert valent <code>255</code> (vrai) et ceux du sujet valent <code>0</code> (faux). L’image composée <span class="math inline">\(I_{out}\)</span> s’obtient en combinant deux masquages disjoints :</p>
+<p><span class="math display">\[I_{out} = (I_{fg} \land \neg M) \lor (I_{bg} \land M)\]</span></p>
+<p>Les deux zones étant mutuellement exclusives (là où le sujet est présent, le décor est noir à <code>0</code>, et inversement), l’opérateur final <code>OR</code> (<span class="math inline">\(\lor\)</span>) peut indifféremment être remplacé par une addition (<code>+</code>) sans aucun risque de dépassement de capacité (<em>overflow</em>).</p>
+</section>
+<section id="implémentation-avec-opencv" class="level4" data-number="5.3.6.2">
+<h4 data-number="5.3.6.2" class="anchored" data-anchor-id="implémentation-avec-opencv"><span class="header-section-number">5.3.6.2</span> Implémentation avec OpenCV</h4>
+<p>La détection du vert s’effectue dans l’espace colorimétrique <strong>HSV</strong> (<em>Hue, Saturation, Value</em>), beaucoup plus robuste aux variations d’ombres et d’éclairage sur le drap vert que l’espace BGR/RGB.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Chargement des deux images (avant-plan sur fond vert et nouveau décor)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>img_fg <span class="op">=</span> cv2.imread(<span class="st">'sujet_fond_vert.png'</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>img_bg <span class="op">=</span> cv2.imread(<span class="st">'decor.png'</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Sécurité indispensable pour toute opération dyadique : aligner les dimensions</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>h, w <span class="op">=</span> img_fg.shape[:<span class="dv">2</span>]</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>img_bg <span class="op">=</span> cv2.resize(img_bg, (w, h))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Segmentation du fond vert dans l'espace HSV (Teinte verte autour de 60 dans OpenCV)</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>hsv <span class="op">=</span> cv2.cvtColor(img_fg, cv2.COLOR_BGR2HSV)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>vert_min <span class="op">=</span> np.array([<span class="dv">35</span>, <span class="dv">50</span>, <span class="dv">50</span>])</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>vert_max <span class="op">=</span> np.array([<span class="dv">85</span>, <span class="dv">255</span>, <span class="dv">255</span>])</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Masque du fond vert (255 = vert, 0 = sujet) et son inverse (255 = sujet, 0 = vert)</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>masque_fond <span class="op">=</span> cv2.inRange(hsv, vert_min, vert_max)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>masque_sujet <span class="op">=</span> cv2.bitwise_not(masque_fond)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Double masquage par opération dyadique AND</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>sujet_isole <span class="op">=</span> cv2.bitwise_and(img_fg, img_fg, mask<span class="op">=</span>masque_sujet)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>decor_decoupe <span class="op">=</span> cv2.bitwise_and(img_bg, img_bg, mask<span class="op">=</span>masque_fond)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Fusion finale par addition (ou cv2.bitwise_or)</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>img_finale <span class="op">=</span> cv2.add(sujet_isole, decor_decoupe)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>cv2.imwrite(<span class="st">'incrustation_resultat.png'</span>, img_finale)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="limite-du-masque-binaire-vers-lalpha-blending-multiplication-addition" class="level4" data-number="5.3.6.3">
+<h4 data-number="5.3.6.3" class="anchored" data-anchor-id="limite-du-masque-binaire-vers-lalpha-blending-multiplication-addition"><span class="header-section-number">5.3.6.3</span> Limite du masque binaire : vers l’Alpha Blending (Multiplication + Addition)</h4>
+<p>Un masque strictement binaire (<code>0</code> ou <code>255</code>) produit souvent un effet de découpe “au couteau” (crénelage) ainsi qu’un liseré verdâtre autour des cheveux ou des contours flous (phénomène de <em>color spill</em>).</p>
+<p>En post-production professionnelle, on remplace l’opération logique par une <strong>combinaison linéaire pondérée</strong> (<em>Alpha Blending</em>). Le masque devient une matrice flottante <span class="math inline">\(\alpha(x,y) \in [0, 1]\)</span> aux bords légèrement floutés, qui mobilise directement la multiplication et l’addition dyadiques :</p>
+<p><span class="math display">\[I_{out}(x,y) = (1 - \alpha(x,y)) \cdot I_{fg}(x,y) + \alpha(x,y) \cdot I_{bg}(x,y)\]</span></p>
+<ul>
+<li>Si <span class="math inline">\(\alpha = 0\)</span> : seul le sujet apparaît.</li>
+<li>Si <span class="math inline">\(\alpha = 1\)</span> : seul le décor apparaît.</li>
+<li>Si <span class="math inline">\(0 &lt; \alpha &lt; 1\)</span> (sur la bordure) : le pixel est un mélange progressif du sujet et du décor, assurant une intégration réaliste.</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Exercice : Pipeline complet d’incrustation et adoucissement des bords
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>À partir d’une image de sujet photographié sur fond vert et d’une image de décor de votre choix :</p>
+<ol type="1">
+<li><strong>Incrustation binaire :</strong> Implémentez le pipeline ci-dessus en ajustant les bornes <code>vert_min</code> et <code>vert_max</code> pour isoler proprement le sujet. Vérifiez que <code>cv2.add</code> et <code>cv2.bitwise_or</code> produisent bien un résultat strictement identique à l’étape finale.</li>
+<li><strong>Nettoyage du masque :</strong> Observez les éventuels parasites isolés (pixels verts dans le sujet ou ombres non détectées). Appliquez un léger filtre médian sur <code>masque_fond</code> avant l’inversion pour lisser la découpe.</li>
+<li><strong>Transition douce (<em>Alpha Blending</em>) :</strong> Convertissez <code>masque_fond</code> en flottants normalisés entre <code>0.0</code> et <code>1.0</code> (<code>alpha = masque_fond.astype(np.float32) / 255.0</code>), appliquez-lui un léger flou gaussien (<code>cv2.GaussianBlur</code>), puis implémentez la formule d’<em>Alpha Blending</em> par multiplication et addition matricielles. Comparez visuellement la netteté des contours avec la version binaire.</li>
+<li><em>(Pour aller plus loin)</em> Adaptez le script pour traiter un flux vidéo en temps réel depuis votre webcam ou un fichier <code>.mp4</code> avec <code>cv2.VideoCapture()</code>.</li>
+</ol>
+</div>
+</div>
+
+
+<!-- -->
+
+</section>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./04_operations_statistiques.html" class="pagination-link" aria-label="Opérations statistiques">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Opérations statistiques</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./06_operations_voisinage.html" class="pagination-link" aria-label="Opérations de voisinage">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Opérations ponctuelles</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>Les « opérations ponctuelles », également appelées opérations « pixel vers pixel », sont des transformations d'images dans lesquelles les valeurs des pixels individuels sont modifiées selon une opération notée :</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>$$g(n,m) = T_{n,m}(f(n,m))$$</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>*(si l'opérateur $T_{n,m}$ dépend de la position du pixel)*</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>ou par :</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>$$g(n,m) = T(f(n,m))$$</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>*(si la règle ne dépend pas de la position)*</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="fu">## Opérations monadiques</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>Les opérations monadiques (ou unaires) sont des opérations pixel par pixel n'utilisant qu'une seule image en opérande.</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="fu">### Le seuillage (Thresholding)</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>L'un des besoins les plus courants en transformation de pixels est la génération d'une représentation binaire d'une image. Les applications évidentes sont l'impression et l'analyse d'images. Cela consiste simplement à attribuer à chaque pixel un bit $0$ ou un bit $1$ (noir ou blanc). De nombreuses techniques existent (essentiellement pour l'impression), mais la plus simple consiste à définir un seuil. Si la valeur du pixel est supérieure au seuil, le bit devient $1$, sinon il devient $0$.</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>Pour une image d'entrée $u_{n,m}$ et un seuil défini $t$, l'opération ponctuelle de binarisation génère une image de sortie $v_{n,m}$ (composée classiquement de valeurs binaires 0 et 1) selon la règle mathématique suivante :</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>$$v_{n,m} = \begin{cases}  1 &amp; \text{si } u_{n,m} &gt; t <span class="sc">\\</span>  0 &amp; \text{si } u_{n,m} \le t  \end{cases}$$</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>*(Note : Dans la pratique informatique sur 8 bits, comme illustré dans l'exemple de votre matrice, la valeur maximale 1 est généralement rééchelonnée à 255 pour correspondre au blanc pur).*</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>L'histogramme ou la projection peut nous aider à trouver une valeur de seuil. En regardant notre exemple précédent, il semble qu'une valeur située entre $120$ et $240$ sera probablement le bon seuil pour binariser cette image.</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>**Exemple d'application d'un seuil de 180 :**</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="in">```text</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0</span></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0   0</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255</span></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0  255 255 255 255 255   0 255 255 255</span></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255</span></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0  255 255   0 255 255 255 255 255 255</span></span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255</span></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a><span class="in">  0   0   0   0   0   0   0   0   0  255 255 255 255 255 255 255 255 255</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a><span class="fu">### Les tables de correspondance (LUT - Look Up Tables)</span></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>Ces tables de correspondance permettent d'associer une valeur d'entrée à une valeur de sortie. La fonction $T$ est utilisée pour faire la liaison, permettant de modifier chaque valeur de pixel exactement selon nos besoins. Si nous traitons une image couleur, nous utiliserons trois tables (selon le mode de représentation TSL, RVB, etc.).</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>Sur une image en niveaux de gris non modifiée par une LUT, la fonction de transfert serait une simple ligne inclinée à 45°. Une LUT qui inverse l'image (effet négatif) serait représentée par une ligne inclinée à -45°.</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>Les avantages de l'utilisation d'une LUT par rapport à d'autres implémentations sont sa flexibilité et sa rapidité. Il suffit de recharger la table pour modifier l'opération. De plus, la LUT est une méthode très rapide puisqu'elle ne nécessite qu'un seul adressage indirect par pixel en mémoire.</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>Cette implémentation peut également être matérielle. Les circuits de sortie vidéo d'un système de vision industrielle sont souvent équipés de LUT matérielles, permettant de manipuler les contrastes et les couleurs instantanément.</span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>**Exemples de LUT :**</span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Nom de l'opération <span class="pp">|</span> Description mathématique <span class="pp">|</span> Paramètres <span class="pp">|</span></span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a><span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">| ---</span> <span class="pp">|</span></span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Seuillage** (Thresholding) <span class="pp">|</span> $g(x,y) = \begin{cases} 255 &amp; \text{si } f(x,y) &gt; t <span class="sc">\\</span> 0 &amp; \text{sinon} \end{cases}$ <span class="pp">|</span> $t$ : seuil <span class="pp">|</span></span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Seuillage multiple** (Multi-thresholding) <span class="pp">|</span> Différents paliers de sortie conditionnés <span class="pp">|</span> $t_i$ : i-ème seuil, $l_i$ : i-ème niveau ($t_i &lt; t_{i+1}$) <span class="pp">|</span></span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Plancher** (Floor) <span class="pp">|</span> $g(x,y) = \max(f(x,y), c_f)$ <span class="pp">|</span> $c_f$ : plancher <span class="pp">|</span></span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Plafond** (Ceiling) <span class="pp">|</span> $g(x,y) = \min(f(x,y), c_c)$ <span class="pp">|</span> $c_c$ : plafond <span class="pp">|</span></span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Écrêtage** (Clip) <span class="pp">|</span> $g(x,y) = \min(\max(f(x,y), c_f), c_c)$ <span class="pp">|</span> $c_f$ : plancher, $c_c$ : plafond <span class="pp">|</span></span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Décalage** (Offset) <span class="pp">|</span> $g(x,y) = f(x,y) + \text{offset}$ <span class="pp">|</span> offset <span class="pp">|</span></span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Mise à l'échelle** (Scale) <span class="pp">|</span> $g(x,y) = \text{scale} \times f(x,y)$ <span class="pp">|</span> scale <span class="pp">|</span></span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Carré** (Square) <span class="pp">|</span> $g(x,y) = f(x,y)^2$ <span class="pp">|</span>  <span class="pp">|</span></span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Racine carrée** (Square root) <span class="pp">|</span> $g(x,y) = \sqrt{f(x,y)}$ <span class="pp">|</span>  <span class="pp">|</span></span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a><span class="al">![Représentations graphiques de quatre opérations ponctuelles (LUT) usuelles. L'axe des abscisses représente l'intensité du pixel en entrée ($u$), et l'axe des ordonnées l'intensité recalculée en sortie ($v$).](images_dans_le_cours/lut.png)</span>{#fig-exemples-lut}</span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a>Dans OpenCV, l'opération vectorisée de LUT s'effectue grâce à la fonction :</span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a>img_modifiee <span class="op">=</span> cv2.LUT(img_source, table_lut)</span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a><span class="fu">### Exercice 1 : L'inversion d'image (Le Négatif)</span></span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a>L'inversion vidéo (ou négatif) d'une image consiste à remplacer le noir par du blanc, et inversement. Mathématiquement, la nouvelle valeur d'un pixel $p'$ à partir de sa valeur d'origine $p$ est : $p' = 255 - p$.</span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a>::: {.callout-important title="Exercice : Création d'une LUT simple"}</span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>En utilisant la bibliothèque NumPy, générez un tableau de 256 éléments (de type <span class="in">`uint8`</span>) qui contiendra notre LUT.</span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Remplissez ce tableau pour qu'à l'indice <span class="in">`0`</span>, la valeur stockée soit <span class="in">`255`</span>, et qu'à l'indice <span class="in">`255`</span>, la valeur stockée soit <span class="in">`0`</span>.</span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Appliquez cette LUT sur une image de votre choix avec <span class="in">`cv2.LUT()`</span> et affichez le résultat.</span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true" title="Voir un indice pour la création du tableau NumPy"}</span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a>Vous pouvez créer la table de base avec <span class="in">`lut = np.arange(256, dtype=np.uint8)`</span> puis appliquer votre opération vectorielle directement sur ce tableau de 256 valeurs avant de le passer à <span class="in">`cv2.LUT`</span>.</span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a><span class="fu">### Exercice 2 : La Correction Gamma et le "Benchmarking"</span></span>
+<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a>La correction Gamma est une transformation non-linéaire utilisée pour corriger la luminance d'une image (notamment pour l'adapter à la perception de l'œil humain ou aux caractéristiques d'un écran). La formule appliquée à chaque pixel d'intensité $I$ est :</span>
+<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a>$$O = 255 \times \left( \frac{I}{255} \right)^{\gamma}$$</span>
+<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a>*(Si $\gamma &lt; 1$, l'image s'éclaircit. Si $\gamma &gt; 1$, l'image s'assombrit).*</span>
+<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a>::: {.callout-important title="Exercice : Preuve de l'optimisation (Benchmark)"}</span>
+<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a>Votre objectif est de prouver empiriquement l'avantage algorithmique des LUTs.</span>
+<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Méthode naïve :** Écrivez une fonction qui parcourt l'image avec une double boucle <span class="in">`for`</span> (lignes, colonnes) et applique la formule mathématique du Gamma sur chaque pixel un par un avec <span class="in">`math.pow()`</span>.</span>
+<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Méthode optimisée :** Créez un tableau LUT de 256 valeurs contenant les résultats précalculés de la formule Gamma, puis appliquez-le avec <span class="in">`cv2.LUT()`</span>.</span>
+<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Benchmark :** Utilisez le module Python <span class="in">`time`</span> pour chronométrer l'exécution des deux méthodes sur une grande image haute résolution (ex: 4K). Calculez le ratio d'accélération (Speedup). Que concluez-vous sur l'implémentation industrielle du traitement d'images ?</span>
+<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a><span class="fu">### Exercice 3 : L'imagerie thermique (Pseudo-couleurs)</span></span>
+<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a>Une autre utilisation majeure des LUTs se trouve en imagerie médicale (radiographie) ou industrielle (caméras thermiques). Ces capteurs produisent des images en niveaux de gris (1 canal). L'œil humain distinguant beaucoup plus de nuances de couleurs que de nuances de gris, on applique une "Fausse couleur" (Pseudo-color) pour mettre en évidence certaines plages de valeurs.</span>
+<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a>Dans ce cas, la LUT ne remplace pas un gris par un autre gris, mais associe à chaque valeur de gris (de 0 à 255) un triplet $(Bleu, Vert, Rouge)$. L'image de sortie devient alors une image couleur à 3 canaux.</span>
+<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a>::: {.callout-important title="Exercice : Les Colormaps"}</span>
+<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a>OpenCV propose des LUTs de pseudo-couleurs prêtes à l'emploi via la fonction <span class="in">`cv2.applyColorMap()`</span>.</span>
+<span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Chargez une image en niveaux de gris.</span>
+<span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Utilisez la fonction <span class="in">`cv2.applyColorMap()`</span> avec la constante <span class="in">`cv2.COLORMAP_JET`</span> (qui fait passer les valeurs sombres en bleu et les valeurs claires en rouge).</span>
+<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Sauvegardez le résultat. C'est exactement le principe utilisé par les caméras thermiques (ex: FLIR) pour afficher la chaleur sur les chantiers ou les circuits imprimés industriels.</span>
+<span id="cb4-133"><a href="#cb4-133" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>(*Optionnel*) Cherchez dans la documentation OpenCV les autres tables de correspondance disponibles (comme <span class="in">`COLORMAP_HOT`</span> ou <span class="in">`COLORMAP_BONE`</span>) et testez-les.</span>
+<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-135"><a href="#cb4-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-137"><a href="#cb4-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-138"><a href="#cb4-138" aria-hidden="true" tabindex="-1"></a><span class="fu">## Opérations dyadiques</span></span>
+<span id="cb4-139"><a href="#cb4-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-140"><a href="#cb4-140" aria-hidden="true" tabindex="-1"></a>Les opérations dyadiques sont des opérations pixel par pixel impliquant deux images opérandes (les deux images sont supposées avoir même largeur et même hauteur) :</span>
+<span id="cb4-141"><a href="#cb4-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-142"><a href="#cb4-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-143"><a href="#cb4-143" aria-hidden="true" tabindex="-1"></a>$$g(x,y) = f_1(x,y) \circ f_2(x,y) \quad (6.3)$$</span>
+<span id="cb4-144"><a href="#cb4-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-145"><a href="#cb4-145" aria-hidden="true" tabindex="-1"></a><span class="fu">## Opérations arithmétiques (Dyadiques)</span></span>
+<span id="cb4-146"><a href="#cb4-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-147"><a href="#cb4-147" aria-hidden="true" tabindex="-1"></a>Contrairement aux opérations ponctuelles classiques qui transforment un pixel en fonction de sa propre valeur, les opérations dyadiques prennent en entrée **deux images** (de mêmes dimensions) pour produire une troisième image, en combinant mathématiquement leurs pixels correspondants : </span>
+<span id="cb4-148"><a href="#cb4-148" aria-hidden="true" tabindex="-1"></a>$$I_{out}(x,y) = I_1(x,y) \text{ <span class="co">[</span><span class="ot">opérateur</span><span class="co">]</span> } I_2(x,y)$$</span>
+<span id="cb4-149"><a href="#cb4-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-150"><a href="#cb4-150" aria-hidden="true" tabindex="-1"></a>Bien que triviales d'un point de vue mathématique, ces opérations constituent le socle de nombreuses applications de pointe en vision par ordinateur.</span>
+<span id="cb4-151"><a href="#cb4-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-152"><a href="#cb4-152" aria-hidden="true" tabindex="-1"></a><span class="fu">### L'Addition : Réduction de Bruit (Image Averaging)</span></span>
+<span id="cb4-153"><a href="#cb4-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-154"><a href="#cb4-154" aria-hidden="true" tabindex="-1"></a>L'addition de deux images (ou plus) est très utilisée pour le débruitage en astrophotographie, en imagerie médicale (rayons X), ou en photographie de nuit sur smartphone (mode "Night Sight").</span>
+<span id="cb4-155"><a href="#cb4-155" aria-hidden="true" tabindex="-1"></a>La somme de deux images est calculée par l'addition des valeurs des pixels correspondants de chaque image. Nous pouvons éventuellement attribuer un facteur d'échelle à chaque image ($s_1$ et $s_2$) :</span>
+<span id="cb4-156"><a href="#cb4-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-157"><a href="#cb4-157" aria-hidden="true" tabindex="-1"></a>$$g(x,y) = s_1 f_1(x,y) + s_2 f_2(x,y) \quad (6.4)$$</span>
+<span id="cb4-158"><a href="#cb4-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-159"><a href="#cb4-159" aria-hidden="true" tabindex="-1"></a>**Exemple d'utilisation :**</span>
+<span id="cb4-160"><a href="#cb4-160" aria-hidden="true" tabindex="-1"></a>En télévision on utilise souvent l'incrustation vidéo qui consiste à mettre un présentateur devant un fond vert pour pouvoir remplacer ce fond par une autre image. Vous pouvez donc essayer de réaliser cet "effet" avec les images : </span>
+<span id="cb4-161"><a href="#cb4-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-162"><a href="#cb4-162" aria-hidden="true" tabindex="-1"></a>**Exemple d'utilisation en industrie :**</span>
+<span id="cb4-163"><a href="#cb4-163" aria-hidden="true" tabindex="-1"></a>Les capteurs numériques génèrent un "bruit thermique" aléatoire. Ce bruit (une sorte de grésillement sur l'image) change à chaque capture, tandis que l'objet réel photographié reste constant.</span>
+<span id="cb4-164"><a href="#cb4-164" aria-hidden="true" tabindex="-1"></a>Si l'on photographie une même scène $N$ fois de suite très rapidement, et que l'on additionne ces images (puis qu'on divise la somme par $N$ pour faire une moyenne), le signal réel de l'objet s'accumule, tandis que le bruit aléatoire s'annule statistiquement (sa moyenne tend vers zéro). On obtient alors une image finale extrêmement nette dans des conditions de très faible luminosité.</span>
+<span id="cb4-165"><a href="#cb4-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-166"><a href="#cb4-166" aria-hidden="true" tabindex="-1"></a>*Exemple OpenCV :* <span class="in">`cv2.addWeighted(img1, 0.5, img2, 0.5, 0)`</span> permet d'additionner deux images avec un poids égal de 50%.</span>
+<span id="cb4-167"><a href="#cb4-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-168"><a href="#cb4-168" aria-hidden="true" tabindex="-1"></a><span class="fu">### La Soustraction : Détection de mouvement et de défauts</span></span>
+<span id="cb4-169"><a href="#cb4-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-170"><a href="#cb4-170" aria-hidden="true" tabindex="-1"></a>La soustraction ($I_1 - I_2$) calcule la différence absolue entre deux images. C'est sans doute l'opération dyadique la plus utilisée dans l'industrie.</span>
+<span id="cb4-171"><a href="#cb4-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-172"><a href="#cb4-172" aria-hidden="true" tabindex="-1"></a>**Exemples concrets d'utilisation :**</span>
+<span id="cb4-173"><a href="#cb4-173" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>**Détection d'intrusion (Vidéosurveillance) :** On capture l'image d'un parking vide (l'image de fond ou *background*). Chaque nouvelle image provenant de la caméra se voit soustraire cette image de fond. Si le résultat est proche de zéro (noir), rien n'a bougé. Si une silhouette apparaît en blanc dans l'image résultante, cela signifie qu'un objet (une personne, une voiture) vient de s'ajouter à la scène.</span>
+<span id="cb4-174"><a href="#cb4-174" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>**Contrôle Qualité (Vision Industrielle) :** Sur une ligne de production, on compare la photographie d'un circuit imprimé sortant de l'usine avec la photographie de la "pièce parfaite de référence" (le Golden Master). La soustraction des deux images fera ressortir instantanément le moindre défaut (un composant manquant ou une soudure mal placée).</span>
+<span id="cb4-175"><a href="#cb4-175" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>**Imagerie médicale (Angiographie) :** On prend une radio des vaisseaux sanguins avant l'injection d'un produit de contraste, puis une seconde après l'injection. La soustraction de la première image par la seconde fait disparaître les os et les tissus, ne laissant apparaître avec une clarté absolue que le réseau sanguin rempli par le produit.</span>
+<span id="cb4-176"><a href="#cb4-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-177"><a href="#cb4-177" aria-hidden="true" tabindex="-1"></a>*Attention :* En traitement d'images 8 bits, il ne peut pas y avoir de pixels négatifs. On utilise généralement la valeur absolue de la soustraction : <span class="in">`cv2.absdiff(img1, img2)`</span>.</span>
+<span id="cb4-178"><a href="#cb4-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-179"><a href="#cb4-179" aria-hidden="true" tabindex="-1"></a><span class="fu">### La Multiplication : Le Masquage (Image Masking)</span></span>
+<span id="cb4-180"><a href="#cb4-180" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-181"><a href="#cb4-181" aria-hidden="true" tabindex="-1"></a>La multiplication pixel par pixel n'est quasiment jamais utilisée entre deux vraies photographies (le résultat serait visuellement chaotique et sombre). Son intérêt réside dans la multiplication d'une photographie par un **masque binaire**.</span>
+<span id="cb4-182"><a href="#cb4-182" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-183"><a href="#cb4-183" aria-hidden="true" tabindex="-1"></a>**L'intérêt concret :**</span>
+<span id="cb4-184"><a href="#cb4-184" aria-hidden="true" tabindex="-1"></a>Un masque binaire est une image contenant uniquement des pixels noirs (valeur logique $0$) et des pixels blancs (valeur logique $1$).</span>
+<span id="cb4-185"><a href="#cb4-185" aria-hidden="true" tabindex="-1"></a>En multipliant une photographie par ce masque, les zones correspondant au blanc ($I(x,y) \times 1 = I(x,y)$) sont conservées intactes, tandis que les zones correspondant au noir ($I(x,y) \times 0 = 0$) sont totalement effacées.</span>
+<span id="cb4-186"><a href="#cb4-186" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-187"><a href="#cb4-187" aria-hidden="true" tabindex="-1"></a>C'est la base du :</span>
+<span id="cb4-188"><a href="#cb4-188" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>**Détourage et composition (Chroma Keying) :** La technologie du fond vert au cinéma. Une fois le vert identifié, on génère un masque binaire pour multiplier et effacer le fond, avant d'additionner un nouveau décor.</span>
+<span id="cb4-189"><a href="#cb4-189" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>**Traitement localisé (Region of Interest - ROI) :** En imagerie satellitaire, si un algorithme doit analyser uniquement l'eau, on multiplie la vue satellite par un masque géographique qui met les terres émergées à zéro. L'algorithme ne traitera ensuite que les pixels non nuls, économisant ainsi des temps de calcul massifs.</span>
+<span id="cb4-190"><a href="#cb4-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-191"><a href="#cb4-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-192"><a href="#cb4-192" aria-hidden="true" tabindex="-1"></a><span class="fu">### Le Minimum et le Maximum (Fusion sélective)</span></span>
+<span id="cb4-193"><a href="#cb4-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-194"><a href="#cb4-194" aria-hidden="true" tabindex="-1"></a>Ces opérations découlent d'une comparaison entre deux images ou plus. Cela peut être utilisé, par exemple, pour extraire les valeurs maximales et minimales apparaissant au sein d'une séquence vidéo d'un objet filmé sur une période donnée.</span>
+<span id="cb4-195"><a href="#cb4-195" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-196"><a href="#cb4-196" aria-hidden="true" tabindex="-1"></a>$$g(x,y) = \min(f_1(x,y), f_2(x,y)) \quad (6.5)$$</span>
+<span id="cb4-197"><a href="#cb4-197" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-198"><a href="#cb4-198" aria-hidden="true" tabindex="-1"></a>$$g(x,y) = \max(f_1(x,y), f_2(x,y)) \quad (6.6)$$</span>
+<span id="cb4-199"><a href="#cb4-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-200"><a href="#cb4-200" aria-hidden="true" tabindex="-1"></a>**Exemples concrets :**</span>
+<span id="cb4-201"><a href="#cb4-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-202"><a href="#cb4-202" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>**Le Maximum (Génération de filés d'étoiles / Star Trails) :** En astrophotographie, si l'on prend des centaines de photos du ciel nocturne depuis un trépied fixe, la Terre tourne mais le fond du ciel reste noir. En appliquant un opérateur <span class="in">`MAX`</span> sur toute la pile d'images, on ne conserve à chaque position que le pixel le plus lumineux (l'étoile). Le résultat est une image montrant la trajectoire circulaire des étoiles sans pour autant surexposer le ciel de fond (ce qui arriverait avec une simple addition).</span>
+<span id="cb4-203"><a href="#cb4-203" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>**Le Minimum (Extraction de fond) :** À l'inverse, imaginez une caméra filmant une rue passante en plein jour. Si l'on compile 100 images de cette rue avec l'opérateur <span class="in">`MIN`</span>, les voitures blanches ou claires qui passent seront ignorées au profit de l'asphalte gris foncé qui se trouve derrière elles. C'est une technique redoutable pour "effacer" les objets clairs en mouvement et reconstituer le décor vide.</span>
+<span id="cb4-204"><a href="#cb4-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-205"><a href="#cb4-205" aria-hidden="true" tabindex="-1"></a>*Exemples OpenCV :* <span class="in">`cv2.max(img1, img2)`</span> et <span class="in">`cv2.min(img1, img2)`</span>.</span>
+<span id="cb4-206"><a href="#cb4-206" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-207"><a href="#cb4-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-208"><a href="#cb4-208" aria-hidden="true" tabindex="-1"></a><span class="fu">### Les Opérateurs Logiques (AND, OR, XOR)</span></span>
+<span id="cb4-209"><a href="#cb4-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-210"><a href="#cb4-210" aria-hidden="true" tabindex="-1"></a>Tout comme les opérations arithmétiques standard, les opérations logiques bit à bit (bitwise) peuvent être appliquées pixel par pixel. Celles-ci incluent les opérateurs ET (AND), OU (OR), OU exclusif (XOR) et NON (NOT). </span>
+<span id="cb4-211"><a href="#cb4-211" aria-hidden="true" tabindex="-1"></a>Dans chaque cas, l'opération s'applique bit à bit sur les pixels correspondants et le résultat est placé à la position identique dans l'image résultante.</span>
+<span id="cb4-212"><a href="#cb4-212" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-213"><a href="#cb4-213" aria-hidden="true" tabindex="-1"></a>En traitement d'images, on les utilise donc presque exclusivement sur des **images binaires** (noir et blanc). </span>
+<span id="cb4-214"><a href="#cb4-214" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-215"><a href="#cb4-215" aria-hidden="true" tabindex="-1"></a>Pour un informaticien, ces opérations sont fondamentales car elles sont exécutées directement par l'ALU (Unité Arithmétique et Logique) du processeur. Elles sont donc infiniment plus rapides qu'une multiplication arithmétique.</span>
+<span id="cb4-216"><a href="#cb4-216" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-217"><a href="#cb4-217" aria-hidden="true" tabindex="-1"></a>**L'intérêt concret de l'opérateur ET (AND) : L'Extraction optimisée**</span>
+<span id="cb4-218"><a href="#cb4-218" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-219"><a href="#cb4-219" aria-hidden="true" tabindex="-1"></a>L'opérateur <span class="in">`AND`</span> logique est la méthode standard dans l'industrie pour appliquer un masque (plutôt que la multiplication abordée précédemment). </span>
+<span id="cb4-220"><a href="#cb4-220" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>$1 \text{ AND } 1 = 1$ (Le pixel est conservé)</span>
+<span id="cb4-221"><a href="#cb4-221" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>$1 \text{ AND } 0 = 0$ (Le pixel est effacé)</span>
+<span id="cb4-222"><a href="#cb4-222" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>*Application :* Pour isoler un visage détecté par un algorithme IA, on crée un masque binaire en forme d'ellipse autour du visage. Un simple <span class="in">`cv2.bitwise_and(img_originale, img_originale, mask=masque_visage)`</span> permet de mettre à zéro tout le reste de l'image de manière ultra-optimisée, préparant l'image pour un algorithme de reconnaissance faciale.</span>
+<span id="cb4-223"><a href="#cb4-223" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-224"><a href="#cb4-224" aria-hidden="true" tabindex="-1"></a>**L'intérêt concret de l'opérateur OU (OR) : La fusion de masques**</span>
+<span id="cb4-225"><a href="#cb4-225" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-226"><a href="#cb4-226" aria-hidden="true" tabindex="-1"></a>L'opérateur <span class="in">`OR`</span> permet d'additionner des conditions géométriques ou des régions d'intérêt.</span>
+<span id="cb4-227"><a href="#cb4-227" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>*Application :* Supposons qu'un algorithme de vision pour véhicule autonome génère un masque binaire contenant les piétons (Masque A) et un autre algorithme génère un masque contenant les cyclistes (Masque B). </span>
+<span id="cb4-228"><a href="#cb4-228" aria-hidden="true" tabindex="-1"></a>Pour obtenir la carte globale des "humains à éviter", on ne fait pas une addition mathématique (qui risquerait de créer des dépassements de capacité si un piéton et un vélo se superposent), on utilise un OU logique : <span class="in">`cv2.bitwise_or(masque_A, masque_B)`</span>. Les deux régions fusionnent parfaitement.</span>
+<span id="cb4-229"><a href="#cb4-229" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-230"><a href="#cb4-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-231"><a href="#cb4-231" aria-hidden="true" tabindex="-1"></a>**L'intérêt concret du OU EXCLUSIF (XOR) : La détection de changement**</span>
+<span id="cb4-232"><a href="#cb4-232" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-233"><a href="#cb4-233" aria-hidden="true" tabindex="-1"></a>L'opérateur <span class="in">`XOR`</span> renvoie vrai uniquement si les deux pixels sont différents. </span>
+<span id="cb4-234"><a href="#cb4-234" aria-hidden="true" tabindex="-1"></a><span class="ss">*   </span>*Application :* Si on compare le masque binaire d'une tumeur médicale généré au mois de janvier avec celui du même patient au mois de mars, un <span class="in">`cv2.bitwise_xor(masque_janvier, masque_mars)`</span> affichera uniquement les zones où la tumeur a grossi ou rétréci. Les zones restées identiques (qu'elles soient de la tumeur ou du tissu sain) s'annuleront et deviendront noires.</span>
+<span id="cb4-235"><a href="#cb4-235" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-236"><a href="#cb4-236" aria-hidden="true" tabindex="-1"></a><span class="fu">### Cas d'étude : L'incrustation sur fond vert (Chroma Keying)</span></span>
+<span id="cb4-237"><a href="#cb4-237" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-238"><a href="#cb4-238" aria-hidden="true" tabindex="-1"></a>L'incrustation vidéo sur fond vert (*Chroma Keying*) constitue une synthèse concrète des opérations dyadiques. Elle combine le **masquage logique (`AND`)**, l'**inversion (`NOT`)** et la **fusion (`ADD` ou `OR`)** pour composer une scène finale à partir de deux sources distinctes : l'image d'avant-plan $I_{fg}$ (le sujet filmé devant un fond vert) et l'image d'arrière-plan $I_{bg}$ (le nouveau décor), de dimensions strictement identiques.</span>
+<span id="cb4-239"><a href="#cb4-239" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-240"><a href="#cb4-240" aria-hidden="true" tabindex="-1"></a>::: {.callout-note title="Pourquoi un fond vert (et pas rouge ou jaune) ?"}</span>
+<span id="cb4-241"><a href="#cb4-241" aria-hidden="true" tabindex="-1"></a>Ce choix repose sur deux contraintes techniques :</span>
+<span id="cb4-242"><a href="#cb4-242" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Biologique :** Le vert pur est la couleur la plus éloignée des teintes naturelles de la peau humaine (riches en rouge et jaune), ce qui facilite la séparation chromatique.</span>
+<span id="cb4-243"><a href="#cb4-243" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Matérielle (Capteur Bayer) :** Les capteurs de caméras numériques disposent de deux fois plus de photosites sensibles au vert qu'au rouge ou au bleu (matrice RGGB). Le canal vert offre donc une meilleure résolution spatiale et moins de bruit numérique, produisant des contours de découpe plus propres.</span>
+<span id="cb4-244"><a href="#cb4-244" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-245"><a href="#cb4-245" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-246"><a href="#cb4-246" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Formulation logique (Masque binaire)</span></span>
+<span id="cb4-247"><a href="#cb4-247" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-248"><a href="#cb4-248" aria-hidden="true" tabindex="-1"></a>À partir de l'image $I_{fg}$, on génère d'abord un masque binaire $M$ où les pixels du fond vert valent <span class="in">`255`</span> (vrai) et ceux du sujet valent <span class="in">`0`</span> (faux). L'image composée $I_{out}$ s'obtient en combinant deux masquages disjoints :</span>
+<span id="cb4-249"><a href="#cb4-249" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-250"><a href="#cb4-250" aria-hidden="true" tabindex="-1"></a>$$I_{out} = (I_{fg} \land \neg M) \lor (I_{bg} \land M)$$</span>
+<span id="cb4-251"><a href="#cb4-251" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-252"><a href="#cb4-252" aria-hidden="true" tabindex="-1"></a>Les deux zones étant mutuellement exclusives (là où le sujet est présent, le décor est noir à <span class="in">`0`</span>, et inversement), l'opérateur final <span class="in">`OR`</span> ($\lor$) peut indifféremment être remplacé par une addition (<span class="in">`+`</span>) sans aucun risque de dépassement de capacité (*overflow*).</span>
+<span id="cb4-253"><a href="#cb4-253" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-254"><a href="#cb4-254" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Implémentation avec OpenCV</span></span>
+<span id="cb4-255"><a href="#cb4-255" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-256"><a href="#cb4-256" aria-hidden="true" tabindex="-1"></a>La détection du vert s'effectue dans l'espace colorimétrique **HSV** (*Hue, Saturation, Value*), beaucoup plus robuste aux variations d'ombres et d'éclairage sur le drap vert que l'espace BGR/RGB.</span>
+<span id="cb4-257"><a href="#cb4-257" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-258"><a href="#cb4-258" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb4-259"><a href="#cb4-259" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
+<span id="cb4-260"><a href="#cb4-260" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb4-261"><a href="#cb4-261" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-262"><a href="#cb4-262" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Chargement des deux images (avant-plan sur fond vert et nouveau décor)</span></span>
+<span id="cb4-263"><a href="#cb4-263" aria-hidden="true" tabindex="-1"></a>img_fg <span class="op">=</span> cv2.imread(<span class="st">'sujet_fond_vert.png'</span>)</span>
+<span id="cb4-264"><a href="#cb4-264" aria-hidden="true" tabindex="-1"></a>img_bg <span class="op">=</span> cv2.imread(<span class="st">'decor.png'</span>)</span>
+<span id="cb4-265"><a href="#cb4-265" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-266"><a href="#cb4-266" aria-hidden="true" tabindex="-1"></a><span class="co"># Sécurité indispensable pour toute opération dyadique : aligner les dimensions</span></span>
+<span id="cb4-267"><a href="#cb4-267" aria-hidden="true" tabindex="-1"></a>h, w <span class="op">=</span> img_fg.shape[:<span class="dv">2</span>]</span>
+<span id="cb4-268"><a href="#cb4-268" aria-hidden="true" tabindex="-1"></a>img_bg <span class="op">=</span> cv2.resize(img_bg, (w, h))</span>
+<span id="cb4-269"><a href="#cb4-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-270"><a href="#cb4-270" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Segmentation du fond vert dans l'espace HSV (Teinte verte autour de 60 dans OpenCV)</span></span>
+<span id="cb4-271"><a href="#cb4-271" aria-hidden="true" tabindex="-1"></a>hsv <span class="op">=</span> cv2.cvtColor(img_fg, cv2.COLOR_BGR2HSV)</span>
+<span id="cb4-272"><a href="#cb4-272" aria-hidden="true" tabindex="-1"></a>vert_min <span class="op">=</span> np.array([<span class="dv">35</span>, <span class="dv">50</span>, <span class="dv">50</span>])</span>
+<span id="cb4-273"><a href="#cb4-273" aria-hidden="true" tabindex="-1"></a>vert_max <span class="op">=</span> np.array([<span class="dv">85</span>, <span class="dv">255</span>, <span class="dv">255</span>])</span>
+<span id="cb4-274"><a href="#cb4-274" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-275"><a href="#cb4-275" aria-hidden="true" tabindex="-1"></a><span class="co"># Masque du fond vert (255 = vert, 0 = sujet) et son inverse (255 = sujet, 0 = vert)</span></span>
+<span id="cb4-276"><a href="#cb4-276" aria-hidden="true" tabindex="-1"></a>masque_fond <span class="op">=</span> cv2.inRange(hsv, vert_min, vert_max)</span>
+<span id="cb4-277"><a href="#cb4-277" aria-hidden="true" tabindex="-1"></a>masque_sujet <span class="op">=</span> cv2.bitwise_not(masque_fond)</span>
+<span id="cb4-278"><a href="#cb4-278" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-279"><a href="#cb4-279" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Double masquage par opération dyadique AND</span></span>
+<span id="cb4-280"><a href="#cb4-280" aria-hidden="true" tabindex="-1"></a>sujet_isole <span class="op">=</span> cv2.bitwise_and(img_fg, img_fg, mask<span class="op">=</span>masque_sujet)</span>
+<span id="cb4-281"><a href="#cb4-281" aria-hidden="true" tabindex="-1"></a>decor_decoupe <span class="op">=</span> cv2.bitwise_and(img_bg, img_bg, mask<span class="op">=</span>masque_fond)</span>
+<span id="cb4-282"><a href="#cb4-282" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-283"><a href="#cb4-283" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Fusion finale par addition (ou cv2.bitwise_or)</span></span>
+<span id="cb4-284"><a href="#cb4-284" aria-hidden="true" tabindex="-1"></a>img_finale <span class="op">=</span> cv2.add(sujet_isole, decor_decoupe)</span>
+<span id="cb4-285"><a href="#cb4-285" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-286"><a href="#cb4-286" aria-hidden="true" tabindex="-1"></a>cv2.imwrite(<span class="st">'incrustation_resultat.png'</span>, img_finale)</span>
+<span id="cb4-287"><a href="#cb4-287" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-288"><a href="#cb4-288" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-289"><a href="#cb4-289" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Limite du masque binaire : vers l'Alpha Blending (Multiplication + Addition)</span></span>
+<span id="cb4-290"><a href="#cb4-290" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-291"><a href="#cb4-291" aria-hidden="true" tabindex="-1"></a>Un masque strictement binaire (<span class="in">`0`</span> ou <span class="in">`255`</span>) produit souvent un effet de découpe "au couteau" (crénelage) ainsi qu'un liseré verdâtre autour des cheveux ou des contours flous (phénomène de *color spill*). </span>
+<span id="cb4-292"><a href="#cb4-292" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-293"><a href="#cb4-293" aria-hidden="true" tabindex="-1"></a>En post-production professionnelle, on remplace l'opération logique par une **combinaison linéaire pondérée** (*Alpha Blending*). Le masque devient une matrice flottante $\alpha(x,y) \in <span class="co">[</span><span class="ot">0, 1</span><span class="co">]</span>$ aux bords légèrement floutés, qui mobilise directement la multiplication et l'addition dyadiques :</span>
+<span id="cb4-294"><a href="#cb4-294" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-295"><a href="#cb4-295" aria-hidden="true" tabindex="-1"></a>$$I_{out}(x,y) = (1 - \alpha(x,y)) \cdot I_{fg}(x,y) + \alpha(x,y) \cdot I_{bg}(x,y)$$</span>
+<span id="cb4-296"><a href="#cb4-296" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-297"><a href="#cb4-297" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Si $\alpha = 0$ : seul le sujet apparaît.</span>
+<span id="cb4-298"><a href="#cb4-298" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Si $\alpha = 1$ : seul le décor apparaît.</span>
+<span id="cb4-299"><a href="#cb4-299" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Si $0 &lt; \alpha &lt; 1$ (sur la bordure) : le pixel est un mélange progressif du sujet et du décor, assurant une intégration réaliste.</span>
+<span id="cb4-300"><a href="#cb4-300" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-301"><a href="#cb4-301" aria-hidden="true" tabindex="-1"></a>::: {.callout-important title="Exercice : Pipeline complet d'incrustation et adoucissement des bords"}</span>
+<span id="cb4-302"><a href="#cb4-302" aria-hidden="true" tabindex="-1"></a>À partir d'une image de sujet photographié sur fond vert et d'une image de décor de votre choix :</span>
+<span id="cb4-303"><a href="#cb4-303" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-304"><a href="#cb4-304" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Incrustation binaire :** Implémentez le pipeline ci-dessus en ajustant les bornes <span class="in">`vert_min`</span> et <span class="in">`vert_max`</span> pour isoler proprement le sujet. Vérifiez que <span class="in">`cv2.add`</span> et <span class="in">`cv2.bitwise_or`</span> produisent bien un résultat strictement identique à l'étape finale.</span>
+<span id="cb4-305"><a href="#cb4-305" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Nettoyage du masque :** Observez les éventuels parasites isolés (pixels verts dans le sujet ou ombres non détectées). Appliquez un léger filtre médian sur <span class="in">`masque_fond`</span> avant l'inversion pour lisser la découpe.</span>
+<span id="cb4-306"><a href="#cb4-306" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Transition douce (*Alpha Blending*) :** Convertissez <span class="in">`masque_fond`</span> en flottants normalisés entre <span class="in">`0.0`</span> et <span class="in">`1.0`</span> (<span class="in">`alpha = masque_fond.astype(np.float32) / 255.0`</span>), appliquez-lui un léger flou gaussien (<span class="in">`cv2.GaussianBlur`</span>), puis implémentez la formule d'*Alpha Blending* par multiplication et addition matricielles. Comparez visuellement la netteté des contours avec la version binaire.</span>
+<span id="cb4-307"><a href="#cb4-307" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>*(Pour aller plus loin)* Adaptez le script pour traiter un flux vidéo en temps réel depuis votre webcam ou un fichier <span class="in">`.mp4`</span> avec <span class="in">`cv2.VideoCapture()`</span>.</span>
+<span id="cb4-308"><a href="#cb4-308" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

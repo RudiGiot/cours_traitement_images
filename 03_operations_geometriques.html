@@ -2,12 +2,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>6&nbsp; Opérations géométriques – Traitement d'Images</title>
+<title>3&nbsp; Opérations géométriques – Traitement d'Images</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -71,18 +71,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./10_use_cases_industrie.html" rel="next">
-<link href="./05_operations_voisinage.html" rel="prev">
+<link href="./04_operations_statistiques.html" rel="next">
+<link href="./02_codage_couleurs.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd0503e23dce65854c81c5baaade3bdf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd437c11ef914449285a5c26e0daa494.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -144,17 +145,17 @@ window.Quarto = {
 <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="nav-sidebar floating quarto-light">
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03_operations_statistiques.html">II. Traitements de Base</a></li><li class="breadcrumb-item"><a href="./06_operations_geometriques.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03_operations_geometriques.html">II. Traitements de Base</a></li><li class="breadcrumb-item"><a href="./03_operations_geometriques.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -165,7 +166,7 @@ window.Quarto = {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="./">Traitement d’Images</a> 
@@ -186,13 +187,10 @@ window.Quarto = {
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">I. Fondamentaux</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Fondamentaux</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./01_images_numeriques.html" class="sidebar-item-text sidebar-link">
@@ -209,52 +207,58 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
- <span class="menu-text">II. Traitements de Base</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Traitements de Base</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./03_operations_statistiques.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Opérations statistiques</span></span></a>
+  <a href="./03_operations_geometriques.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./04_operations_pixel_vers_pixel.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Opérations ponctuelles</span></span></a>
+  <a href="./04_operations_statistiques.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Opérations statistiques</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./05_operations_voisinage.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></span></a>
+  <a href="./05_operations_pixel_vers_pixel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations ponctuelles</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./06_operations_geometriques.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></span></a>
+  <a href="./06_operations_voisinage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_operations_morphologiques.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Opérations morphologiques</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_labellistation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Labellisation</span></span></a>
   </div>
 </li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
- <span class="menu-text">III. Cas d’Utilisation</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Cas d’Utilisation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./10_use_cases_industrie.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Use cases</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Use cases</span></span></a>
   </div>
 </li>
       </ul>
@@ -265,25 +269,25 @@ window.Quarto = {
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
    
   <ul class="collapse">
-  <li><a href="#redimensionnement-resize" id="toc-redimensionnement-resize" class="nav-link active" data-scroll-target="#redimensionnement-resize"><span class="header-section-number">6.1</span> Redimensionnement (Resize)</a></li>
-  <li><a href="#extraction-crop" id="toc-extraction-crop" class="nav-link" data-scroll-target="#extraction-crop"><span class="header-section-number">6.2</span> Extraction (Crop)</a></li>
-  <li><a href="#inversion-et-retournement-flip" id="toc-inversion-et-retournement-flip" class="nav-link" data-scroll-target="#inversion-et-retournement-flip"><span class="header-section-number">6.3</span> Inversion et Retournement (Flip)</a></li>
-  <li><a href="#translation" id="toc-translation" class="nav-link" data-scroll-target="#translation"><span class="header-section-number">6.4</span> Translation</a></li>
-  <li><a href="#rotation" id="toc-rotation" class="nav-link" data-scroll-target="#rotation"><span class="header-section-number">6.5</span> Rotation</a></li>
-  <li><a href="#redressement-de-perspective-homographie" id="toc-redressement-de-perspective-homographie" class="nav-link" data-scroll-target="#redressement-de-perspective-homographie"><span class="header-section-number">6.6</span> Redressement de perspective (Homographie)</a></li>
+  <li><a href="#redimensionnement-resize" id="toc-redimensionnement-resize" class="nav-link active" data-scroll-target="#redimensionnement-resize"><span class="header-section-number">3.1</span> Redimensionnement (Resize)</a></li>
+  <li><a href="#extraction-crop" id="toc-extraction-crop" class="nav-link" data-scroll-target="#extraction-crop"><span class="header-section-number">3.2</span> Extraction (Crop)</a></li>
+  <li><a href="#inversion-et-retournement-flip" id="toc-inversion-et-retournement-flip" class="nav-link" data-scroll-target="#inversion-et-retournement-flip"><span class="header-section-number">3.3</span> Inversion et Retournement (Flip)</a></li>
+  <li><a href="#translation" id="toc-translation" class="nav-link" data-scroll-target="#translation"><span class="header-section-number">3.4</span> Translation</a></li>
+  <li><a href="#rotation" id="toc-rotation" class="nav-link" data-scroll-target="#rotation"><span class="header-section-number">3.5</span> Rotation</a></li>
+  <li><a href="#redressement-de-perspective-homographie" id="toc-redressement-de-perspective-homographie" class="nav-link" data-scroll-target="#redressement-de-perspective-homographie"><span class="header-section-number">3.6</span> Redressement de perspective (Homographie)</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03_operations_statistiques.html">II. Traitements de Base</a></li><li class="breadcrumb-item"><a href="./06_operations_geometriques.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03_operations_geometriques.html">II. Traitements de Base</a></li><li class="breadcrumb-item"><a href="./03_operations_geometriques.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></a></li></ol></nav>
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
 </div>
 
 
@@ -301,15 +305,15 @@ window.Quarto = {
 
 
 <p>Dans ce chapitre, nous allons étudier les transformations géométriques qui impliquent des modifications spatiales de l’image. En traitement d’images, redimensionner ou recadrer une image est souvent une étape préliminaire indispensable pour diminuer la charge mémoire, accélérer les calculs processeur ou isoler une région d’intérêt (ROI). Nous aborderons ensuite les transformations affines de base (translation, retournement, rotation), qui sont particulièrement utiles pour normaliser des données, recadrer une image numérisée “de travers” ou faire de l’augmentation de données (Data Augmentation) en apprentissage automatique.</p>
-<section id="redimensionnement-resize" class="level2" data-number="6.1">
-<h2 data-number="6.1" class="anchored" data-anchor-id="redimensionnement-resize"><span class="header-section-number">6.1</span> Redimensionnement (Resize)</h2>
+<section id="redimensionnement-resize" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="redimensionnement-resize"><span class="header-section-number">3.1</span> Redimensionnement (Resize)</h2>
 <p>Pour modifier la taille d’une image, on utilise la fonction <code>cv2.resize()</code>. Ses paramètres principaux sont l’image source, un tuple définissant la nouvelle taille absolue en pixels <code>(largeur, hauteur)</code>, et la méthode d’interpolation mathématique à utiliser pour calculer la valeur des nouveaux pixels créés.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Redimensionnement absolu à 200x200 pixels</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>nouvelle_taille <span class="op">=</span> (<span class="dv">200</span>, <span class="dv">200</span>)</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>img_resized <span class="op">=</span> cv2.resize(img, nouvelle_taille, interpolation<span class="op">=</span>cv2.INTER_AREA)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-default callout-note callout-titled" title="Les méthodes d'interpolation">
+<div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -328,7 +332,7 @@ window.Quarto = {
 </ul>
 </div>
 </div>
-<div class="callout callout-style-default callout-important callout-titled" title="Exercices : Redimensionnement">
+<div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -345,13 +349,13 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="extraction-crop" class="level2" data-number="6.2">
-<h2 data-number="6.2" class="anchored" data-anchor-id="extraction-crop"><span class="header-section-number">6.2</span> Extraction (Crop)</h2>
+<section id="extraction-crop" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="extraction-crop"><span class="header-section-number">3.2</span> Extraction (Crop)</h2>
 <p>Contrairement à d’autres langages, OpenCV en Python ne possède pas de fonction <code>crop()</code> spécifique. Puisqu’une image est une matrice NumPy, l’extraction d’une sous-région se fait via le découpage standard des tableaux (Slicing).</p>
 <p><strong>Attention à l’ordre des axes :</strong> En NumPy, la syntaxe est <code>matrice[lignes, colonnes]</code>, ce qui correspond géométriquement à <code>image[y_debut:y_fin, x_debut:x_fin]</code>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Extrait un carré contenant les 200 premières lignes et 200 premières colonnes</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>img_cropped <span class="op">=</span> img[<span class="dv">0</span>:<span class="dv">200</span>, <span class="dv">0</span>:<span class="dv">200</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-default callout-important callout-titled" title="Exercice : Extraction">
+<div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -365,8 +369,8 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="inversion-et-retournement-flip" class="level2" data-number="6.3">
-<h2 data-number="6.3" class="anchored" data-anchor-id="inversion-et-retournement-flip"><span class="header-section-number">6.3</span> Inversion et Retournement (Flip)</h2>
+<section id="inversion-et-retournement-flip" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="inversion-et-retournement-flip"><span class="header-section-number">3.3</span> Inversion et Retournement (Flip)</h2>
 <p>L’inversion géométrique (effet miroir) d’une image s’effectue via la fonction <code>cv2.flip(img, flipCode)</code>. Le paramètre <code>flipCode</code> détermine l’axe de symétrie :</p>
 <ul>
 <li><code>0</code> : Inversion verticale (autour de l’axe X).</li>
@@ -375,7 +379,7 @@ window.Quarto = {
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Applique un effet miroir horizontal</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>img_miroir <span class="op">=</span> cv2.flip(img, <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-default callout-important callout-titled" title="Exercice : Effet miroir">
+<div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -389,11 +393,11 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="translation" class="level2" data-number="6.4">
-<h2 data-number="6.4" class="anchored" data-anchor-id="translation"><span class="header-section-number">6.4</span> Translation</h2>
+<section id="translation" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="translation"><span class="header-section-number">3.4</span> Translation</h2>
 <p>La translation consiste à déplacer tous les pixels d’une image d’un vecteur de déplacement <span class="math inline">\((t_x, t_y)\)</span> vers le haut, le bas, la gauche ou la droite. En vision par ordinateur, cette opération est modélisée par une <strong>matrice de transformation affine</strong> de taille <span class="math inline">\(2 \times 3\)</span> :</p>
 <p><span class="math display">\[M = \begin{bmatrix} 1 &amp; 0 &amp; t_x \\ 0 &amp; 1 &amp; t_y \end{bmatrix}\]</span></p>
-<div class="callout callout-style-default callout-important callout-titled" title="Exercice : Translation manuelle et matricielle">
+<div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -410,12 +414,12 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="rotation" class="level2" data-number="6.5">
-<h2 data-number="6.5" class="anchored" data-anchor-id="rotation"><span class="header-section-number">6.5</span> Rotation</h2>
+<section id="rotation" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="rotation"><span class="header-section-number">3.5</span> Rotation</h2>
 <p>La rotation mathématique est une transformation affine complexe. Pour faire tourner un point <span class="math inline">\((x, y)\)</span> autour de l’origine <span class="math inline">\((0,0)\)</span> d’un angle <span class="math inline">\(\theta\)</span>, on applique les équations trigonométriques suivantes pour trouver ses nouvelles coordonnées <span class="math inline">\((x', y')\)</span> :</p>
 <p><span class="math display">\[x' = x \cdot \cos(\theta) - y \cdot \sin(\theta)\]</span></p>
 <p><span class="math display">\[y' = x \cdot \sin(\theta) + y \cdot \cos(\theta)\]</span></p>
-<div class="callout callout-style-default callout-important callout-titled" title="Exercices : Algorithmique de la rotation">
+<div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -433,11 +437,11 @@ window.Quarto = {
 </ol>
 </div>
 </div>
-<section id="résolution-des-problèmes-de-pixélisation-holes" class="level3" data-number="6.5.1">
-<h3 data-number="6.5.1" class="anchored" data-anchor-id="résolution-des-problèmes-de-pixélisation-holes"><span class="header-section-number">6.5.1</span> Résolution des problèmes de pixélisation (Holes)</h3>
+<section id="résolution-des-problèmes-de-pixélisation-holes" class="level3" data-number="3.5.1">
+<h3 data-number="3.5.1" class="anchored" data-anchor-id="résolution-des-problèmes-de-pixélisation-holes"><span class="header-section-number">3.5.1</span> Résolution des problèmes de pixélisation (Holes)</h3>
 <p>Lorsqu’on applique la formule mathématique directe (Forward Mapping), un pixel d’origine est projeté vers de nouvelles coordonnées à virgule flottante. L’écran ne pouvant afficher que des pixels entiers, on arrondit ces coordonnées. Cela crée des “trous” (pixels noirs non affectés) et un effet de pixélisation sévère dans l’image de destination.</p>
 <p>Pour éviter cela, les bibliothèques industrielles comme OpenCV utilisent le <strong>Backward Mapping</strong> (Rétro-projection) : Au lieu de chercher où va le pixel d’entrée, l’algorithme parcourt chaque pixel de l’image de <em>destination</em>, applique la <strong>rotation inverse</strong>, et regarde où il “tombe” sur l’image source. On utilise ensuite une interpolation (bilinéaire ou bicubique) des 4 pixels voisins de la source pour calculer la couleur exacte à rapatrier.</p>
-<div class="callout callout-style-default callout-important callout-titled" title="Exercice : La rotation optimisée avec OpenCV">
+<div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -459,16 +463,16 @@ window.Quarto = {
 <p>Vous pouvez copier-coller ce bloc directement à la suite de la section sur les rotations :</p>
 </section>
 </section>
-<section id="redressement-de-perspective-homographie" class="level2" data-number="6.6">
-<h2 data-number="6.6" class="anchored" data-anchor-id="redressement-de-perspective-homographie"><span class="header-section-number">6.6</span> Redressement de perspective (Homographie)</h2>
+<section id="redressement-de-perspective-homographie" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="redressement-de-perspective-homographie"><span class="header-section-number">3.6</span> Redressement de perspective (Homographie)</h2>
 <p>Jusqu’à présent, nous avons étudié des transformations <strong>affines</strong> (translation, redimensionnement, rotation). La particularité d’une transformation affine est qu’elle préserve toujours le parallélisme : deux lignes parallèles dans l’image d’origine resteront parallèles dans l’image d’arrivée.</p>
 <p>Cependant, lorsque l’on photographie une scène réelle (comme une grille au sol, un ticket de caisse ou une plaque d’immatriculation) avec un certain angle, l’effet de perspective (ou erreur de parallaxe) fait converger les lignes parallèles vers un point de fuite.</p>
 <p>Pour “redresser” l’image et obtenir une vue parfaitement frontale (orthogonale), nous devons appliquer une <strong>transformation de perspective</strong> (aussi appelée homographie).</p>
 <p>Mathématiquement, cette opération utilise une matrice de transformation <span class="math inline">\(3 \times 3\)</span> (notée <span class="math inline">\(H\)</span>) appliquée aux coordonnées homogènes des pixels :</p>
 <p><span class="math display">\[\begin{bmatrix} x' \\ y' \\ w' \end{bmatrix} = \begin{bmatrix} h_{11} &amp; h_{12} &amp; h_{13} \\ h_{21} &amp; h_{22} &amp; h_{23} \\ h_{31} &amp; h_{32} &amp; h_{33} \end{bmatrix} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}\]</span></p>
 <p><em>Les nouvelles coordonnées finales du pixel sur l’écran seront <span class="math inline">\(x_{final} = x'/w'\)</span> et <span class="math inline">\(y_{final} = y'/w'\)</span>.</em></p>
-<section id="implémentation-avec-opencv" class="level3" data-number="6.6.1">
-<h3 data-number="6.6.1" class="anchored" data-anchor-id="implémentation-avec-opencv"><span class="header-section-number">6.6.1</span> Implémentation avec OpenCV</h3>
+<section id="implémentation-avec-opencv" class="level3" data-number="3.6.1">
+<h3 data-number="3.6.1" class="anchored" data-anchor-id="implémentation-avec-opencv"><span class="header-section-number">3.6.1</span> Implémentation avec OpenCV</h3>
 <p>Pour calculer cette matrice de transformation <span class="math inline">\(H\)</span>, l’algorithme a besoin de connaître la position exacte de <strong>4 points spécifiques</strong> dans l’image source (formant un quadrilatère quelconque) et leur position souhaitée dans l’image de destination (formant généralement un rectangle parfait).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -486,7 +490,7 @@ window.Quarto = {
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Application de la déformation à l'image complète</span></span>
 <span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>img_redressee <span class="op">=</span> cv2.warpPerspective(img, M_perspective, (<span class="dv">300</span>, <span class="dv">300</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-default callout-note callout-titled" title="L'importance de l'ordre des points">
+<div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -499,7 +503,7 @@ window.Quarto = {
 <p>Il est crucial que l’ordre des points source corresponde exactement à l’ordre des points de destination. Si vous inversez deux points, la matrice va virtuellement “plier” ou “tordre” l’image sur elle-même (comme un sablier).</p>
 </div>
 </div>
-<div class="callout callout-style-default callout-important callout-titled" title="Exercices : Redressement d'une grille">
+<div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -517,7 +521,7 @@ window.Quarto = {
 </ol>
 </div>
 </div>
-<div class="callout callout-style-default callout-tip callout-titled" title="Aller plus loin : Détection automatique des coins (Vision Avancée)">
+<div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -667,7 +671,8 @@ window.Quarto = {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -676,8 +681,69 @@ window.Quarto = {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -691,6 +757,7 @@ window.Quarto = {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -853,44 +920,54 @@ window.Quarto = {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -989,15 +1066,18 @@ window.Quarto = {
     }
   });
   </script>
-<nav class="page-navigation">
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./05_operations_voisinage.html" class="pagination-link" aria-label="Opérations de voisinage">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></span>
+      <a href="./02_codage_couleurs.html" class="pagination-link" aria-label="Le codage des couleurs">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Le codage des couleurs</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./10_use_cases_industrie.html" class="pagination-link" aria-label="Use cases">
-        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Use cases</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./04_operations_statistiques.html" class="pagination-link" aria-label="Opérations statistiques">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Opérations statistiques</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">

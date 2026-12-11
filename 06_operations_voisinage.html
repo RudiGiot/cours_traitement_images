@@ -2,12 +2,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>5&nbsp; Opérations de voisinage – Traitement d'Images</title>
+<title>6&nbsp; Opérations de voisinage – Traitement d'Images</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -71,18 +71,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./06_operations_geometriques.html" rel="next">
-<link href="./04_operations_pixel_vers_pixel.html" rel="prev">
+<link href="./07_operations_morphologiques.html" rel="next">
+<link href="./05_operations_pixel_vers_pixel.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd0503e23dce65854c81c5baaade3bdf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd437c11ef914449285a5c26e0daa494.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -144,17 +145,17 @@ window.Quarto = {
 <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="nav-sidebar floating quarto-light">
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03_operations_statistiques.html">II. Traitements de Base</a></li><li class="breadcrumb-item"><a href="./05_operations_voisinage.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03_operations_geometriques.html">II. Traitements de Base</a></li><li class="breadcrumb-item"><a href="./06_operations_voisinage.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -165,7 +166,7 @@ window.Quarto = {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="./">Traitement d’Images</a> 
@@ -186,13 +187,10 @@ window.Quarto = {
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">I. Fondamentaux</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. Fondamentaux</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./01_images_numeriques.html" class="sidebar-item-text sidebar-link">
@@ -209,52 +207,58 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
- <span class="menu-text">II. Traitements de Base</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. Traitements de Base</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./03_operations_statistiques.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Opérations statistiques</span></span></a>
+  <a href="./03_operations_geometriques.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./04_operations_pixel_vers_pixel.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Opérations ponctuelles</span></span></a>
+  <a href="./04_operations_statistiques.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Opérations statistiques</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./05_operations_voisinage.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></span></a>
+  <a href="./05_operations_pixel_vers_pixel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations ponctuelles</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./06_operations_geometriques.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></span></a>
+  <a href="./06_operations_voisinage.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_operations_morphologiques.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Opérations morphologiques</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_labellistation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Labellisation</span></span></a>
   </div>
 </li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
- <span class="menu-text">III. Cas d’Utilisation</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. Cas d’Utilisation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./10_use_cases_industrie.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Use cases</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Use cases</span></span></a>
   </div>
 </li>
       </ul>
@@ -265,22 +269,22 @@ window.Quarto = {
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
    
   <ul class="collapse">
-  <li><a href="#masques" id="toc-masques" class="nav-link active" data-scroll-target="#masques"><span class="header-section-number">5.1</span> Masques</a></li>
-  <li><a href="#convolution" id="toc-convolution" class="nav-link" data-scroll-target="#convolution"><span class="header-section-number">5.2</span> Convolution</a></li>
-  <li><a href="#filtres-non-linéaires" id="toc-filtres-non-linéaires" class="nav-link" data-scroll-target="#filtres-non-linéaires"><span class="header-section-number">5.3</span> Filtres non-linéaires</a></li>
+  <li><a href="#masques" id="toc-masques" class="nav-link active" data-scroll-target="#masques"><span class="header-section-number">6.1</span> Masques</a></li>
+  <li><a href="#convolution" id="toc-convolution" class="nav-link" data-scroll-target="#convolution"><span class="header-section-number">6.2</span> Convolution</a></li>
+  <li><a href="#filtres-non-linéaires" id="toc-filtres-non-linéaires" class="nav-link" data-scroll-target="#filtres-non-linéaires"><span class="header-section-number">6.3</span> Filtres non-linéaires</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03_operations_statistiques.html">II. Traitements de Base</a></li><li class="breadcrumb-item"><a href="./05_operations_voisinage.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03_operations_geometriques.html">II. Traitements de Base</a></li><li class="breadcrumb-item"><a href="./06_operations_voisinage.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></a></li></ol></nav>
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations de voisinage</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
 </div>
 
 
@@ -304,7 +308,7 @@ window.Quarto = {
 <img src="images_dans_le_cours/voisinage.png" class="img-fluid figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-voisinage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5.1: Principe d’une opération de voisinage. L’opérateur <span class="math inline">\(O\)</span> calcule la valeur du pixel de sortie <span class="math inline">\(g_{n,m}\)</span> à partir du sous-ensemble de pixels inclus dans le voisinage local <span class="math inline">\(\varphi_{n,m}\)</span> de l’image d’entrée <span class="math inline">\(f\)</span>.
+Figure&nbsp;6.1: Principe d’une opération de voisinage. L’opérateur <span class="math inline">\(O\)</span> calcule la valeur du pixel de sortie <span class="math inline">\(g_{n,m}\)</span> à partir du sous-ensemble de pixels inclus dans le voisinage local <span class="math inline">\(\varphi_{n,m}\)</span> de l’image d’entrée <span class="math inline">\(f\)</span>.
 </figcaption>
 </figure>
 </div>
@@ -314,8 +318,8 @@ Figure&nbsp;5.1: Principe d’une opération de voisinage. L’opérateur <span 
 <p><span class="math display">\[ g_{n,m} = O(\phi_{n,m}) \]</span></p>
 <p>Cette opération est qualifiée de <strong>linéaire</strong> si elle respecte le principe de superposition :</p>
 <p><span class="math display">\[ O(a \cdot \phi_1 + b \cdot \phi_2) = a \cdot O(\phi_1) + b \cdot O(\phi_2) \]</span></p>
-<section id="masques" class="level2" data-number="5.1">
-<h2 data-number="5.1" class="anchored" data-anchor-id="masques"><span class="header-section-number">5.1</span> Masques</h2>
+<section id="masques" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="masques"><span class="header-section-number">6.1</span> Masques</h2>
 <p>Un masque (ou noyau) est défini par une matrice de pondération <span class="math inline">\(h_{k,l}\)</span>, une norme de normalisation <span class="math inline">\(N\)</span> et éventuellement un seuil <span class="math inline">\(\sigma\)</span>.</p>
 <p><span class="math display">\[
 h = \begin{bmatrix}
@@ -339,41 +343,41 @@ h_{K,-L} &amp; \dots &amp; \dots &amp; h_{K,L}
 <li><strong>Répétition périodique :</strong> L’image est répétée comme un motif continu (le bord droit “touche” le bord gauche).</li>
 </ol>
 </section>
-<section id="convolution" class="level2" data-number="5.2">
-<h2 data-number="5.2" class="anchored" data-anchor-id="convolution"><span class="header-section-number">5.2</span> Convolution</h2>
+<section id="convolution" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="convolution"><span class="header-section-number">6.2</span> Convolution</h2>
 <p>Dans l’équation de l’opération de voisinage, si l’opérateur <span class="math inline">\(O(\cdot)\)</span> ne dépend pas de la position spatiale du pixel <span class="math inline">\((n,m)\)</span>, l’opération est dite <strong>invariante dans l’espace</strong>. Si, en plus, l’opération est linéaire, on parle alors de <strong>convolution discrète</strong>. Les masques vus précédemment sont utilisés pour calculer cette convolution.</p>
-<section id="filtrage-passe-bas-low-pass" class="level3" data-number="5.2.1">
-<h3 data-number="5.2.1" class="anchored" data-anchor-id="filtrage-passe-bas-low-pass"><span class="header-section-number">5.2.1</span> Filtrage Passe-bas (Low-pass)</h3>
+<section id="filtrage-passe-bas-low-pass" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="filtrage-passe-bas-low-pass"><span class="header-section-number">6.2.1</span> Filtrage Passe-bas (Low-pass)</h3>
 <p>Les filtres passe-bas laissent passer les basses fréquences (les aplats de couleurs) sans modification, mais atténuent les hautes fréquences (les détails fins et le bruit). On les appelle souvent <strong>filtres de lissage</strong> (smoothing filters).</p>
 </section>
-<section id="moyenne-locale" class="level3" data-number="5.2.2">
-<h3 data-number="5.2.2" class="anchored" data-anchor-id="moyenne-locale"><span class="header-section-number">5.2.2</span> Moyenne locale</h3>
+<section id="moyenne-locale" class="level3" data-number="6.2.2">
+<h3 data-number="6.2.2" class="anchored" data-anchor-id="moyenne-locale"><span class="header-section-number">6.2.2</span> Moyenne locale</h3>
 <p>La moyenne locale (ou opérateur de lissage) remplace la valeur d’un pixel par la moyenne de son voisinage. Mathématiquement, pour un masque <span class="math inline">\(3 \times 3\)</span>, tous les coefficients <span class="math inline">\(h_{k,l}\)</span> valent <span class="math inline">\(1\)</span> et la norme est <span class="math inline">\(N=9\)</span> :</p>
 <p><span class="math display">\[ H_{\text{moyenne}} = \frac{1}{9} \begin{bmatrix} 1 &amp; 1 &amp; 1 \\ 1 &amp; 1 &amp; 1 \\ 1 &amp; 1 &amp; 1 \end{bmatrix} \]</span></p>
 <p><em>Exemple de calcul :</em> Si le pixel central vaut 12 et ses 8 voisins valent 59, 72, 67, 76, 54, 73, 69 et 71. La moyenne est <span class="math inline">\(\frac{12 + 59 + 72 + 67 + 76 + 54 + 73 + 69 + 71}{9} = \frac{553}{9} \approx 61\)</span>.</p>
 </section>
-<section id="filtre-gaussien" class="level3" data-number="5.2.3">
-<h3 data-number="5.2.3" class="anchored" data-anchor-id="filtre-gaussien"><span class="header-section-number">5.2.3</span> Filtre Gaussien</h3>
+<section id="filtre-gaussien" class="level3" data-number="6.2.3">
+<h3 data-number="6.2.3" class="anchored" data-anchor-id="filtre-gaussien"><span class="header-section-number">6.2.3</span> Filtre Gaussien</h3>
 <p>Le filtrage gaussien utilise une distribution normale. La fonction gaussienne 2D étant séparable, le filtre peut être implémenté comme une cascade d’opérations (lignes puis colonnes). Voici l’approximation classique d’un masque gaussien <span class="math inline">\(3 \times 3\)</span> (avec <span class="math inline">\(N=16\)</span>) :</p>
 <p><span class="math display">\[ H_{\text{gaussien}} = \frac{1}{16} \begin{bmatrix} 1 &amp; 2 &amp; 1 \\ 2 &amp; 4 &amp; 2 \\ 1 &amp; 2 &amp; 1 \end{bmatrix} \]</span></p>
 <hr>
 </section>
-<section id="filtrage-passe-haut-high-pass" class="level3" data-number="5.2.4">
-<h3 data-number="5.2.4" class="anchored" data-anchor-id="filtrage-passe-haut-high-pass"><span class="header-section-number">5.2.4</span> Filtrage Passe-haut (High-pass)</h3>
+<section id="filtrage-passe-haut-high-pass" class="level3" data-number="6.2.4">
+<h3 data-number="6.2.4" class="anchored" data-anchor-id="filtrage-passe-haut-high-pass"><span class="header-section-number">6.2.4</span> Filtrage Passe-haut (High-pass)</h3>
 <p>Les filtres passe-haut atténuent les basses fréquences pour ne conserver (ou amplifier) que les hautes fréquences, c’est-à-dire les variations brusques d’intensité (les contours). Puisque le passe-bas et le passe-haut sont complémentaires, un filtrage passe-haut peut être obtenu en soustrayant l’image lissée (passe-bas) de l’image originale :</p>
 <p><span class="math display">\[ \text{Passe-haut} = \text{Image Originale} - \text{Passe-bas} \]</span></p>
 <p>Par exemple, la contrepartie passe-haut du filtre gaussien s’écrit (sans normalisation <span class="math inline">\(N\)</span>) : <span class="math display">\[ H_{\text{passe-haut\_gaussien}} = \begin{bmatrix} -1 &amp; -2 &amp; -1 \\ -2 &amp; 12 &amp; -2 \\ -1 &amp; -2 &amp; -1 \end{bmatrix} \]</span></p>
 <p>Voici deux autres masques passe-haut classiques : <span class="math display">\[ H_{1} = \begin{bmatrix} -1 &amp; -1 &amp; -1 \\ -1 &amp; 9 &amp; -1 \\ -1 &amp; -1 &amp; -1 \end{bmatrix} \quad \text{et} \quad H_{2} = \begin{bmatrix} -1 &amp; -2 &amp; -1 \\ -2 &amp; 13 &amp; -2 \\ -1 &amp; -2 &amp; -1 \end{bmatrix} \]</span></p>
 <hr>
 </section>
-<section id="détection-de-contours-autres-filtres-linéaires" class="level3" data-number="5.2.5">
-<h3 data-number="5.2.5" class="anchored" data-anchor-id="détection-de-contours-autres-filtres-linéaires"><span class="header-section-number">5.2.5</span> Détection de contours : Autres filtres linéaires</h3>
+<section id="détection-de-contours-autres-filtres-linéaires" class="level3" data-number="6.2.5">
+<h3 data-number="6.2.5" class="anchored" data-anchor-id="détection-de-contours-autres-filtres-linéaires"><span class="header-section-number">6.2.5</span> Détection de contours : Autres filtres linéaires</h3>
 <p>Différents masques permettent de détecter des caractéristiques géométriques spécifiques. Voici les principaux filtres de détection de gradients matriciels :</p>
 <p><strong>Filtres de Sobel (Détection directionnelle) :</strong> <span class="math display">\[ H_{\text{vertical}} = \begin{bmatrix} -1 &amp; 0 &amp; 1 \\ -2 &amp; 0 &amp; 2 \\ -1 &amp; 0 &amp; 1 \end{bmatrix} \quad H_{\text{horizontal}} = \begin{bmatrix} -1 &amp; -2 &amp; -1 \\ 0 &amp; 0 &amp; 0 \\ 1 &amp; 2 &amp; 1 \end{bmatrix} \]</span></p>
 <p><strong>Filtres de Prewitt :</strong> <span class="math display">\[ H_{\text{vertical}} = \begin{bmatrix} -1 &amp; 0 &amp; 1 \\ -1 &amp; 0 &amp; 1 \\ -1 &amp; 0 &amp; 1 \end{bmatrix} \quad H_{\text{horizontal}} = \begin{bmatrix} -1 &amp; -1 &amp; -1 \\ 0 &amp; 0 &amp; 0 \\ 1 &amp; 1 &amp; 1 \end{bmatrix} \]</span></p>
 <p><strong>Filtres Isotropes :</strong> <span class="math display">\[ H_{\text{vertical}} = \begin{bmatrix} -1 &amp; 0 &amp; 1 \\ -\sqrt{2} &amp; 0 &amp; \sqrt{2} \\ -1 &amp; 0 &amp; 1 \end{bmatrix} \quad H_{\text{horizontal}} = \begin{bmatrix} -1 &amp; -\sqrt{2} &amp; -1 \\ 0 &amp; 0 &amp; 0 \\ 1 &amp; \sqrt{2} &amp; 1 \end{bmatrix} \]</span></p>
 <p><strong>Filtres Laplaciens (Détection omnidirectionnelle) :</strong> <span class="math display">\[ H_{\text{Laplace 1}} = \begin{bmatrix} 0 &amp; -1 &amp; 0 \\ -1 &amp; 4 &amp; -1 \\ 0 &amp; -1 &amp; 0 \end{bmatrix} \quad H_{\text{Laplace 2}} = \begin{bmatrix} -1 &amp; -1 &amp; -1 \\ -1 &amp; 8 &amp; -1 \\ -1 &amp; -1 &amp; -1 \end{bmatrix} \]</span></p>
-<div class="callout callout-style-default callout-note callout-titled" title="Filtre de Canny">
+<div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -389,18 +393,18 @@ h_{K,-L} &amp; \dots &amp; \dots &amp; h_{K,L}
 <hr>
 </section>
 </section>
-<section id="filtres-non-linéaires" class="level2" data-number="5.3">
-<h2 data-number="5.3" class="anchored" data-anchor-id="filtres-non-linéaires"><span class="header-section-number">5.3</span> Filtres non-linéaires</h2>
-<section id="filtre-médian" class="level3" data-number="5.3.1">
-<h3 data-number="5.3.1" class="anchored" data-anchor-id="filtre-médian"><span class="header-section-number">5.3.1</span> Filtre Médian</h3>
+<section id="filtres-non-linéaires" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="filtres-non-linéaires"><span class="header-section-number">6.3</span> Filtres non-linéaires</h2>
+<section id="filtre-médian" class="level3" data-number="6.3.1">
+<h3 data-number="6.3.1" class="anchored" data-anchor-id="filtre-médian"><span class="header-section-number">6.3.1</span> Filtre Médian</h3>
 <p>Le filtre non-linéaire le plus courant est le filtre médian, particulièrement efficace pour éliminer le bruit impulsionnel (“poivre et sel”) tout en préservant la netteté des contours.</p>
 <p>Il ne s’agit pas d’un masque multiplicatif. L’algorithme trie toutes les valeurs des pixels présents dans la fenêtre locale et remplace le pixel central par la valeur située au milieu de cette liste triée.</p>
 <p><em>Exemple :</em> Soit les valeurs dans une fenêtre <span class="math inline">\(3 \times 3\)</span> : 59, 72, 67, 76, 76, 12, 54, 73, 69, 71. 1. Tri croissant : 12, 54, 59, 67, <strong>69</strong>, 71, 72, 73, 76. 2. La valeur médiane est <strong>69</strong>.</p>
 <p>L’avantage majeur de ce filtre est de conserver les arêtes franches de l’image. Son inconvénient apparaît lorsque le rapport signal-sur-bruit est très faible, car il peut alors générer des cassures artificielles et de faux contours.</p>
 <p><strong>Amélioration (MTM - Modified Trimmed Mean) :</strong> Pour affiner ce filtre, on peut fixer un seuil (ne remplacer le pixel que si l’écart est significatif) ou utiliser un filtre MTM. Dans ce cas, on calcule la médiane, mais on ne garde pour la moyenne que les valeurs voisines proches de cette médiane, éliminant ainsi les valeurs aberrantes (outliers) avant de lisser.</p>
 </section>
-<section id="local-binary-pattern-lbp" class="level3" data-number="5.3.2">
-<h3 data-number="5.3.2" class="anchored" data-anchor-id="local-binary-pattern-lbp"><span class="header-section-number">5.3.2</span> Local Binary Pattern (LBP)</h3>
+<section id="local-binary-pattern-lbp" class="level3" data-number="6.3.2">
+<h3 data-number="6.3.2" class="anchored" data-anchor-id="local-binary-pattern-lbp"><span class="header-section-number">6.3.2</span> Local Binary Pattern (LBP)</h3>
 <p>Les motifs binaires locaux (LBP) sont conçus pour repérer des structures répétitives dans une image. Principalement utilisés pour la classification et la reconnaissance de textures, ils peuvent également caractériser localement des contours ou des coins.</p>
 <p>L’algorithme LBP de base se calcule ainsi :</p>
 <ol type="1">
@@ -551,7 +555,8 @@ h_{K,-L} &amp; \dots &amp; \dots &amp; h_{K,L}
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -560,8 +565,69 @@ h_{K,-L} &amp; \dots &amp; \dots &amp; h_{K,L}
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -575,6 +641,7 @@ h_{K,-L} &amp; \dots &amp; \dots &amp; h_{K,L}
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -737,44 +804,54 @@ h_{K,-L} &amp; \dots &amp; \dots &amp; h_{K,L}
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -873,15 +950,18 @@ h_{K,-L} &amp; \dots &amp; \dots &amp; h_{K,L}
     }
   });
   </script>
-<nav class="page-navigation">
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="./04_operations_pixel_vers_pixel.html" class="pagination-link" aria-label="Opérations ponctuelles">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Opérations ponctuelles</span></span>
+      <a href="./05_operations_pixel_vers_pixel.html" class="pagination-link" aria-label="Opérations ponctuelles">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Opérations ponctuelles</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./06_operations_geometriques.html" class="pagination-link" aria-label="Opérations géométriques">
-        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Opérations géométriques</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./07_operations_morphologiques.html" class="pagination-link" aria-label="Opérations morphologiques">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Opérations morphologiques</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
