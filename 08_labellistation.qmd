@@ -1,0 +1,173 @@
+# Labellisation
+
+La **labellisation** (*Connected-Component Labeling* ou *CCL*) consiste à identifier et regrouper dans une image binaire (noir et blanc) tous les pixels actifs connectés entre eux, afin d'attribuer un identifiant entier unique (un *label*) à chaque objet distinct.
+
+Cette étape marque la transition entre le traitement d'images de bas niveau (pixels, morphologie) et l'analyse de scène : une fois chaque forme isolée et indexée, elle peut être mesurée (aire, périmètre, centre de gravité) ou transmise individuellement à un algorithme d'intelligence artificielle pour la reconnaissance d'objets (*Object Detection*) ou la reconnaissance optique de caractères (*OCR*).
+
+::: {.callout-note title="Lien avec le chapitre précédent"}
+La labellisation est très sensible au bruit : un pixel blanc isolé créera un faux objet, une fine fissure coupera un objet en deux labels distincts, et un pont parasite fusionnera deux objets voisins. En pratique, la labellisation est presque toujours précédée d'un nettoyage par **ouverture** et/ou **fermeture morphologique**.
+:::
+
+---
+
+## Notion de connexité
+
+Pour décider si deux pixels actifs appartiennent au même objet, il faut définir leur relation de voisinage :
+
+* **4-connexité :** un pixel est connecté uniquement à ses 4 voisins orthogonaux (haut, bas, gauche, droite).
+* **8-connexité :** un pixel est connecté à ses 8 voisins (orthogonaux + diagonaux).
+
+::: {layout-ncol=2}
+|   |   |   |
+|:-:|:-:|:-:|
+| 0 | **1** | 0 |
+| **1** | $p$ | **1** |
+| 0 | **1** | 0 |
+
+: 4-connexité
+
+|   |   |   |
+|:-:|:-:|:-:|
+| **1** | **1** | **1** |
+| **1** | $p$ | **1** |
+| **1** | **1** | **1** |
+
+: 8-connexité
+:::
+
+Le choix de la connexité modifie directement le nombre d'objets détectés : deux pixels qui ne se touchent que par un coin forment **2 objets** en 4-connexité, mais **1 seul objet** en 8-connexité.
+
+---
+
+## L'algorithme classique en deux passes (*Two-Pass Algorithm*)
+
+Pour des raisons de performance et de gestion de pile mémoire (éviter un débordement de récursion lors d'un parcours en profondeur sur de grandes images), l'algorithme de référence parcourt l'image de manière séquentielle (de gauche à droite, de haut en bas) en deux passes, couplées à une structure d'union-recherche (*Union-Find* / table d'équivalence) :
+
+1. **Passe 1 (Étiquetage provisoire et enregistrement des équivalences) :**
+   Pour chaque pixel actif $p$, on examine ses voisins déjà visités (en 4-connexité : voisin du **haut** et voisin de **gauche**) :
+   * Si aucun voisin n'est labellisé : on crée un nouveau label provisoire.
+   * Si un seul voisin (ou plusieurs de même label) est labellisé : $p$ hérite de ce label.
+   * Si deux voisins portent des labels différents (par exemple `1` et `2`) : $p$ prend le plus petit label (`1`) et on enregistre l'équivalence `2 ≡ 1` dans la table d'équivalence.
+2. **Passe 2 (Résolution des conflits) :**
+   On parcourt à nouveau l'image et on remplace chaque label provisoire par son représentant minimal dans la table d'équivalence (puis on renumérote éventuellement les labels de manière contiguë : `1, 2, 3...`).
+
+### Exemple chiffré (en 4-connexité)
+
+Considérons une forme en « U » (qui provoque une fusion tardive de deux branches) accompagnée d'un segment indépendant en bas :
+
+::: {layout-ncol=3}
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | **1** | 0 | **1** | 0 |
+| 0 | **1** | 0 | **1** | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | **1** | **1** | 0 | 0 |
+
+: 1. Image binaire d'entrée
+
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | 1 | 0 | 2 | 0 |
+| 0 | 1 | 0 | 2 | 0 |
+| 0 | 1 | 1 | **1** | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 3 | 3 | 0 | 0 |
+
+: 2. Passe 1 (`2 ≡ 1`)
+
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | **1** | 0 | **1** | 0 |
+| 0 | **1** | 0 | **1** | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | **2** | **2** | 0 | 0 |
+
+: 3. Passe 2 (2 objets)
+:::
+
+*Observation :* Lors de la passe 1, les deux branches verticales du « U » reçoivent d'abord les labels `1` et `2`. Au niveau du pixel `(ligne 2, colonne 3)`, le voisin gauche vaut `1` et le voisin haut vaut `2` : l'algorithme attribue `1` et note `2 ≡ 1`. La passe 2 unifie le « U » sous le label `1` et renumérote l'objet `3` en `2`.
+
+---
+
+## Implémentation avec OpenCV
+
+OpenCV implémente des algorithmes optimisés de labellisation (tels que BBDT ou Spaghetti) via deux fonctions :
+
+* `cv2.connectedComponents(img, connectivity=8)` : renvoie le nombre de labels et la matrice des labels.
+* `cv2.connectedComponentsWithStats(img, connectivity=8)` : renvoie en plus la boîte englobante (*bounding box*), l'aire en pixels et le centroïde de chaque composante.
+
+**Convention importante :** le label `0` désigne toujours le **fond noir**. Les objets détectés sont numérotés de `1` à `nb_labels - 1`.
+
+```python
+import cv2
+import numpy as np
+
+# 1. Chargement et binarisation (objets en blanc sur fond noir)
+img = cv2.imread('objets.png', cv2.IMREAD_GRAYSCALE)
+_, binaire = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+
+# 2. Labellisation avec statistiques géométriques
+nb_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(
+    binaire, connectivity=8
+)
+
+print(f"Nombre d'objets détectés (hors fond) : {nb_labels - 1}")
+
+# 3. Parcours des objets (on ignore le label 0 qui est le fond)
+for label_id in range(1, nb_labels):
+    x = stats[label_id, cv2.CC_STAT_LEFT]
+    y = stats[label_id, cv2.CC_STAT_TOP]
+    w = stats[label_id, cv2.CC_STAT_WIDTH]
+    h = stats[label_id, cv2.CC_STAT_HEIGHT]
+    aire = stats[label_id, cv2.CC_STAT_AREA]
+    cx, cy = centroids[label_id]
+
+    print(f"Objet #{label_id} | Aire : {aire} px² | Boîte : ({x}, {y}, {w}, {h}) | Centre : ({cx:.1f}, {cy:.1f})")
+
+    # Extraction de l'objet isolé (masque propre + découpage)
+    masque_objet = (labels[y:y+h, x:x+w] == label_id).astype(np.uint8) * 255
+    cv2.imwrite(f"objet_{label_id}.png", masque_objet)
+```
+
+---
+
+## Exercices et Projet
+
+::: {.callout-important title="Exercices : Extraction d'objets et prétraitement"}
+1. **Extraction automatique de formes :**
+   Labellisez les différentes formes présentes dans l'image `formes_geometriques.gif` et sauvegardez automatiquement chacune d'entre elles dans un fichier image séparé (`forme_1.png`, `forme_2.png`, etc.).
+   *Veillez à ce que chaque fichier exporté ne contienne que la forme concernée (et non les morceaux d'une forme voisine qui empièterait sur sa boîte englobante).*
+
+2. **Segmentation d'une grille de « Mots Mêlés » :**
+   En vous appuyant sur le principe du *Connected-Component Labeling* ([Wikipedia : Connected-component labeling](https://en.wikipedia.org/wiki/Connected-component_labeling)), chargez une grille de « Mots Mêlés » numérisée (`mots_meles.jpg`), **faites disparaître la grille** puis attribuez un label unique à chacune des lettres.
+   
+   *Indices :*
+   * Pensez à inverser l'image si les lettres sont noires sur fond blanc (`cv2.THRESH_BINARY_INV`).
+   * Pour éliminer les lignes horizontales et verticales de la grille sans détruire les lettres, vous pouvez exploiter des **ouvertures morphologiques** avec des éléments structurants linéaires (un noyau très large et fin pour isoler les lignes horizontales, un noyau très haut et fin pour les lignes verticales), puis soustraire la grille détectée de l'image binaire.
+   * Alternativement, observez si la grille forme une unique composante connexe de très grande surface par rapport aux lettres !
+:::
+
+::: {.callout-tip title="Note technique : Lire un fichier .gif en Python"}
+La fonction `cv2.imread()` d'OpenCV ne prend pas toujours en charge le format `.gif` nativement et peut renvoyer `None`. Pour charger `formes_geometriques.gif`, utilisez soit `PIL.Image` (Pillow) converti en tableau NumPy, soit la première frame via `cv2.VideoCapture('formes_geometriques.gif')`.
+:::
+
+::: {.callout-important title="Projet : Planimétrie cellulaire (`Planimeter.png`)"}
+L'objectif de ce projet est de réaliser un outil automatisé de mesure de surface réelle à partir d'une image de microscopie ou de planimétrie.
+
+À partir de l'image `Planimeter.png` :
+1. **Prétraitement :** Binarisez l'image et appliquez les opérations morphologiques appropriées pour fermer les contours éventuels, combler les trous internes des cellules et supprimer le bruit résiduel.
+2. **Labellisation :** Isolez individuellement toutes les cellules ainsi que l'**étalon carré** situé en bas de page.
+3. **Calibration métrique :** Mesurez l'aire en pixels ($A_{\text{étalon, px}}$) de l'étalon carré. Connaissant sa surface physique réelle ($S_{\text{étalon}}$), déduisez le facteur de conversion :
+   $$k = \frac{S_{\text{étalon}}}{A_{\text{étalon, px}}} \quad (\text{en unité réelle}^2 / \text{pixel}^2)$$
+4. **Calcul et restitution :** Calculez la surface réelle de chaque cellule ($S_i = k \cdot A_{i,\text{px}}$), annotez chaque cellule directement sur l'image originale avec son numéro de label et sa surface (`cv2.putText` au niveau du centroïde), puis exportez un tableau récapitulatif (console ou CSV).
+:::
+
+---
+
+## Références complémentaires
+
+* [Object Counting using Connected Component Labeling (k-sience)](http://k-sience.blogspot.com/2017/06/object-counting-using-connected.html)
+* [Connected Component Labeling — OpenGenus IQ](https://iq.opengenus.org/connected-component-labeling/)
+* [Connected-component labeling — Wikipédia](https://en.wikipedia.org/wiki/Connected-component_labeling)

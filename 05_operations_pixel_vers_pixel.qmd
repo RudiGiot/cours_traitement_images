@@ -156,7 +156,10 @@ La somme de deux images est calculée par l'addition des valeurs des pixels corr
 
 $$g(x,y) = s_1 f_1(x,y) + s_2 f_2(x,y) \quad (6.4)$$
 
-**Exemple concret d'utilisation :**
+**Exemple d'utilisation :**
+En télévision on utilise souvent l'incrustation vidéo qui consiste à mettre un présentateur devant un fond vert pour pouvoir remplacer ce fond par une autre image. Vous pouvez donc essayer de réaliser cet "effet" avec les images : 
+
+**Exemple d'utilisation en industrie :**
 Les capteurs numériques génèrent un "bruit thermique" aléatoire. Ce bruit (une sorte de grésillement sur l'image) change à chaque capture, tandis que l'objet réel photographié reste constant.
 Si l'on photographie une même scène $N$ fois de suite très rapidement, et que l'on additionne ces images (puis qu'on divise la somme par $N$ pour faire une moyenne), le signal réel de l'objet s'accumule, tandis que le bruit aléatoire s'annule statistiquement (sa moyenne tend vers zéro). On obtient alors une image finale extrêmement nette dans des conditions de très faible luminosité.
 
@@ -224,7 +227,82 @@ L'opérateur `OR` permet d'additionner des conditions géométriques ou des rég
 *   *Application :* Supposons qu'un algorithme de vision pour véhicule autonome génère un masque binaire contenant les piétons (Masque A) et un autre algorithme génère un masque contenant les cyclistes (Masque B). 
 Pour obtenir la carte globale des "humains à éviter", on ne fait pas une addition mathématique (qui risquerait de créer des dépassements de capacité si un piéton et un vélo se superposent), on utilise un OU logique : `cv2.bitwise_or(masque_A, masque_B)`. Les deux régions fusionnent parfaitement.
 
+
 **L'intérêt concret du OU EXCLUSIF (XOR) : La détection de changement**
 
 L'opérateur `XOR` renvoie vrai uniquement si les deux pixels sont différents. 
 *   *Application :* Si on compare le masque binaire d'une tumeur médicale généré au mois de janvier avec celui du même patient au mois de mars, un `cv2.bitwise_xor(masque_janvier, masque_mars)` affichera uniquement les zones où la tumeur a grossi ou rétréci. Les zones restées identiques (qu'elles soient de la tumeur ou du tissu sain) s'annuleront et deviendront noires.
+
+### Cas d'étude : L'incrustation sur fond vert (Chroma Keying)
+
+L'incrustation vidéo sur fond vert (*Chroma Keying*) constitue une synthèse concrète des opérations dyadiques. Elle combine le **masquage logique (`AND`)**, l'**inversion (`NOT`)** et la **fusion (`ADD` ou `OR`)** pour composer une scène finale à partir de deux sources distinctes : l'image d'avant-plan $I_{fg}$ (le sujet filmé devant un fond vert) et l'image d'arrière-plan $I_{bg}$ (le nouveau décor), de dimensions strictement identiques.
+
+::: {.callout-note title="Pourquoi un fond vert (et pas rouge ou jaune) ?"}
+Ce choix repose sur deux contraintes techniques :
+1. **Biologique :** Le vert pur est la couleur la plus éloignée des teintes naturelles de la peau humaine (riches en rouge et jaune), ce qui facilite la séparation chromatique.
+2. **Matérielle (Capteur Bayer) :** Les capteurs de caméras numériques disposent de deux fois plus de photosites sensibles au vert qu'au rouge ou au bleu (matrice RGGB). Le canal vert offre donc une meilleure résolution spatiale et moins de bruit numérique, produisant des contours de découpe plus propres.
+:::
+
+#### Formulation logique (Masque binaire)
+
+À partir de l'image $I_{fg}$, on génère d'abord un masque binaire $M$ où les pixels du fond vert valent `255` (vrai) et ceux du sujet valent `0` (faux). L'image composée $I_{out}$ s'obtient en combinant deux masquages disjoints :
+
+$$I_{out} = (I_{fg} \land \neg M) \lor (I_{bg} \land M)$$
+
+Les deux zones étant mutuellement exclusives (là où le sujet est présent, le décor est noir à `0`, et inversement), l'opérateur final `OR` ($\lor$) peut indifféremment être remplacé par une addition (`+`) sans aucun risque de dépassement de capacité (*overflow*).
+
+#### Implémentation avec OpenCV
+
+La détection du vert s'effectue dans l'espace colorimétrique **HSV** (*Hue, Saturation, Value*), beaucoup plus robuste aux variations d'ombres et d'éclairage sur le drap vert que l'espace BGR/RGB.
+
+```python
+import cv2
+import numpy as np
+
+# 1. Chargement des deux images (avant-plan sur fond vert et nouveau décor)
+img_fg = cv2.imread('sujet_fond_vert.png')
+img_bg = cv2.imread('decor.png')
+
+# Sécurité indispensable pour toute opération dyadique : aligner les dimensions
+h, w = img_fg.shape[:2]
+img_bg = cv2.resize(img_bg, (w, h))
+
+# 2. Segmentation du fond vert dans l'espace HSV (Teinte verte autour de 60 dans OpenCV)
+hsv = cv2.cvtColor(img_fg, cv2.COLOR_BGR2HSV)
+vert_min = np.array([35, 50, 50])
+vert_max = np.array([85, 255, 255])
+
+# Masque du fond vert (255 = vert, 0 = sujet) et son inverse (255 = sujet, 0 = vert)
+masque_fond = cv2.inRange(hsv, vert_min, vert_max)
+masque_sujet = cv2.bitwise_not(masque_fond)
+
+# 3. Double masquage par opération dyadique AND
+sujet_isole = cv2.bitwise_and(img_fg, img_fg, mask=masque_sujet)
+decor_decoupe = cv2.bitwise_and(img_bg, img_bg, mask=masque_fond)
+
+# 4. Fusion finale par addition (ou cv2.bitwise_or)
+img_finale = cv2.add(sujet_isole, decor_decoupe)
+
+cv2.imwrite('incrustation_resultat.png', img_finale)
+```
+
+#### Limite du masque binaire : vers l'Alpha Blending (Multiplication + Addition)
+
+Un masque strictement binaire (`0` ou `255`) produit souvent un effet de découpe "au couteau" (crénelage) ainsi qu'un liseré verdâtre autour des cheveux ou des contours flous (phénomène de *color spill*). 
+
+En post-production professionnelle, on remplace l'opération logique par une **combinaison linéaire pondérée** (*Alpha Blending*). Le masque devient une matrice flottante $\alpha(x,y) \in [0, 1]$ aux bords légèrement floutés, qui mobilise directement la multiplication et l'addition dyadiques :
+
+$$I_{out}(x,y) = (1 - \alpha(x,y)) \cdot I_{fg}(x,y) + \alpha(x,y) \cdot I_{bg}(x,y)$$
+
+* Si $\alpha = 0$ : seul le sujet apparaît.
+* Si $\alpha = 1$ : seul le décor apparaît.
+* Si $0 < \alpha < 1$ (sur la bordure) : le pixel est un mélange progressif du sujet et du décor, assurant une intégration réaliste.
+
+::: {.callout-important title="Exercice : Pipeline complet d'incrustation et adoucissement des bords"}
+À partir d'une image de sujet photographié sur fond vert et d'une image de décor de votre choix :
+
+1. **Incrustation binaire :** Implémentez le pipeline ci-dessus en ajustant les bornes `vert_min` et `vert_max` pour isoler proprement le sujet. Vérifiez que `cv2.add` et `cv2.bitwise_or` produisent bien un résultat strictement identique à l'étape finale.
+2. **Nettoyage du masque :** Observez les éventuels parasites isolés (pixels verts dans le sujet ou ombres non détectées). Appliquez un léger filtre médian sur `masque_fond` avant l'inversion pour lisser la découpe.
+3. **Transition douce (*Alpha Blending*) :** Convertissez `masque_fond` en flottants normalisés entre `0.0` et `1.0` (`alpha = masque_fond.astype(np.float32) / 255.0`), appliquez-lui un léger flou gaussien (`cv2.GaussianBlur`), puis implémentez la formule d'*Alpha Blending* par multiplication et addition matricielles. Comparez visuellement la netteté des contours avec la version binaire.
+4. *(Pour aller plus loin)* Adaptez le script pour traiter un flux vidéo en temps réel depuis votre webcam ou un fichier `.mp4` avec `cv2.VideoCapture()`.
+:::

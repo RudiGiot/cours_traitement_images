@@ -1,0 +1,215 @@
+# Opérations morphologiques
+
+Les opérations morphologiques s'appliquent principalement sur des **images binaires** (pixels à `0` pour le fond noir et `1` — ou `255` en 8 bits — pour les objets blancs), et peuvent être étendues aux niveaux de gris. Contrairement au filtrage linéaire qui calcule une somme pondérée, un opérateur morphologique fait glisser un **élément structurant** (masque $B$) sur l'image afin d'épaissir, d'amincir, de nettoyer ou de reconnecter des formes.
+
+::: {.callout-note title="Convention pour les exemples chiffrés"}
+Dans tous les exemples ci-dessous, nous travaillons sur des images binaires $5 \times 5$ (avec *zero-padding* sur les bords : tout pixel hors de l'image vaut `0`) et un élément structurant $B$ en forme de **croix $3 \times 3$** (4-connexité : le pixel central et ses 4 voisins haut, bas, gauche, droite) :
+
+|   |   |   |
+|:-:|:-:|:-:|
+| 0 | **1** | 0 |
+| **1** | **1** | **1** |
+| 0 | **1** | 0 |
+
+: Élément structurant $B$ (croix $3 \times 3$)
+:::
+
+---
+
+## Dilatation
+
+La dilatation élargit les zones claires et épaissit les contours, par exemple ceux mis en évidence par une convolution. Ensemblistement, pour une image binaire $A$ et un élément structurant $B$ :
+
+$$A \oplus B = \{ z \mid (\hat{B})_z \cap A \neq \emptyset \}$$
+
+Concrètement, avec notre croix $B$, un pixel de sortie passe à `1` dès que **lui-même ou au moins l'un de ses 4 voisins directs** vaut `1` dans l'image d'entrée (ce qui revient à prendre le **maximum** dans le voisinage couvert par $B$).
+
+### Exemple chiffré
+
+Prenons un carré plein de $3 \times 3$ centré dans une image $5 \times 5$ :
+
+::: {layout-ncol=2}
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+
+: Image d'entrée $A$
+
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | **1** | **1** | **1** | 0 |
+| **1** | **1** | **1** | **1** | **1** |
+| **1** | **1** | **1** | **1** | **1** |
+| **1** | **1** | **1** | **1** | **1** |
+| 0 | **1** | **1** | **1** | 0 |
+
+: Après dilatation ($A \oplus B$)
+:::
+
+*Observation :* Le carré s'est étendu d'un pixel vers le haut, le bas, la gauche et la droite. Les 4 coins restent à `0` car l'élément structurant est une croix ; avec un masque carré plein $3 \times 3$, les 4 coins seraient également passés à `1`.
+
+En Python avec OpenCV : `cv2.dilate(img, kernel, iterations=1)`.
+
+::: {.callout-important title="Exercices : Dilatation"}
+1. En vous référant aux notes du cours, écrivez une fonction permettant de dilater une image, appliquez-la sur différentes images (binaire, contour, forme géométrique) et notez vos observations.
+2. Testez plusieurs types/formes de masques (éléments structurants) et commentez l'influence de leur géométrie sur le résultat.
+3. Appliquez plusieurs passes successives de dilatation sur une même image (ou faites varier le paramètre `iterations`), puis observez l'évolution des formes et des éventuels trous ou espaces inter-objets.
+:::
+
+---
+
+## Érosion
+
+L'érosion est l'opération duale de la dilatation : elle réduit les zones claires et « désépaissit » les formes ou les contours. Ensemblistement :
+
+$$A \ominus B = \{ z \mid (B)_z \subseteq A \}$$
+
+Avec notre croix $B$, un pixel de sortie ne reste à `1` que si **lui-même et l'ensemble de ses 4 voisins directs** valent tous `1` dans l'image d'entrée (ce qui revient à prendre le **minimum** dans le voisinage couvert par $B$).
+
+### Exemple chiffré
+
+En reprenant exactement la même image d'entrée $A$ :
+
+::: {layout-ncol=2}
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+
+: Image d'entrée $A$
+
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | **1** | 0 | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+
+: Après érosion ($A \ominus B$)
+:::
+
+*Observation :* Seul le pixel central possède ses 4 voisins égaux à `1`. Toute la bordure du carré est supprimée.
+
+En Python avec OpenCV : `cv2.erode(img, kernel, iterations=1)`.
+
+::: {.callout-important title="Exercices : Érosion"}
+1. En vous référant aux notes du cours, écrivez une fonction permettant d'éroder une image, appliquez-la sur différentes images et notez vos observations.
+2. Testez plusieurs valeurs et tailles de masques (éléments structurants) et commentez leur impact.
+3. Appliquez plusieurs érosions d'affilée sur une image et observez ce qui disparaît ou se disloque en premier.
+:::
+
+---
+
+## Ouverture
+
+L'**ouverture** morphologique consiste à appliquer une **érosion suivie d'une dilatation** avec le même élément structurant $B$ :
+
+$$A \circ B = (A \ominus B) \oplus B$$
+
+L'érosion initiale supprime les petits détails clairs et le bruit isolé plus petits que l'élément structurant, tandis que la dilatation qui suit restaure la forme et la taille de l'objet conservé sans faire réapparaître les pixels parasites effacés.
+
+### Exemple chiffré (Suppression de bruit isolé)
+
+Soit une forme en croix au centre, polluée par deux pixels de bruit isolés dans les coins haut-gauche et bas-droite :
+
+::: {layout-ncol=3}
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| **1** | 0 | 0 | 0 | 0 |
+| 0 | 0 | **1** | 0 | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | 0 | **1** | 0 | 0 |
+| 0 | 0 | 0 | 0 | **1** |
+
+: 1. Image bruitée $A$
+
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | **1** | 0 | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+
+: 2. Érosion ($A \ominus B$)
+
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | **1** | 0 | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | 0 | **1** | 0 | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+
+: 3. Dilatation ($A \circ B$)
+:::
+
+*Observation :* L'érosion élimine définitivement les deux pixels isolés tout en conservant le cœur de la forme centrale ; la dilatation reconstruite ensuite la forme à l'identique.
+
+En OpenCV : `cv2.morphologyEx(img, cv2.MORPH_OPEN, kernel, iterations=1)`.
+
+::: {.callout-important title="Exercice : Ouverture"}
+Combinez une érosion (éventuellement sur plusieurs passes) suivie d'une dilatation (une ou plusieurs passes) afin de réaliser une ouverture. Observez et expliquez l'intérêt de cet enchaînement par rapport à une simple érosion ou une simple dilatation.
+:::
+
+---
+
+## Fermeture
+
+La **fermeture** morphologique est l'opération duale de l'ouverture : elle consiste à appliquer une **dilatation suivie d'une érosion** avec le même élément structurant $B$ :
+
+$$A \bullet B = (A \oplus B) \ominus B$$
+
+La dilatation comble les petits trous sombres et les fissures internes, puis l'érosion ramène l'enveloppe extérieure de l'objet à ses dimensions d'origine. C'est une étape idéale pour « remplir » l'intérieur d'une forme avant une étape de labellisation (composantes connexes).
+
+### Exemple chiffré (Comblement d'un trou interne)
+
+Soit un carré $3 \times 3$ percé d'un trou (`0`) en son centre :
+
+::: {layout-ncol=3}
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | **1** | 0 | **1** | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+
+: 1. Forme trouée $A$
+
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | **1** | **1** | **1** | 0 |
+| **1** | **1** | **1** | **1** | **1** |
+| **1** | **1** | **1** | **1** | **1** |
+| **1** | **1** | **1** | **1** | **1** |
+| 0 | **1** | **1** | **1** | 0 |
+
+: 2. Dilatation ($A \oplus B$)
+
+|   |   |   |   |   |
+|:-:|:-:|:-:|:-:|:-:|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | **1** | **1** | **1** | 0 |
+| 0 | 0 | 0 | 0 | 0 |
+
+: 3. Érosion ($A \bullet B$)
+:::
+
+*Observation :* La dilatation bouche le trou central (qui possède 4 voisins à `1`) tout en élargissant la forme. L'érosion suivante supprime l'excédent sur le pourtour et restitue le carré $3 \times 3$ parfaitement plein.
+
+En OpenCV : `cv2.morphologyEx(img, cv2.MORPH_CLOSE, kernel, iterations=1)`.
+
+::: {.callout-important title="Exercice : Fermeture"}
+Combinez une dilatation (éventuellement sur plusieurs passes) suivie d'une érosion (une ou plusieurs passes) afin de réaliser une fermeture. Observez l'intérêt de cette combinaison pour combler des trous ou préparer une image à la labellisation.
+:::

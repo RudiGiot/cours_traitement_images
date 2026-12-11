@@ -136,9 +136,15 @@ Si nous calculons la projection horizontale $P_h(m)$, nous observerons la même 
 Calculer et dessiner les projections horizontales et verticales des trois images de test créées précedement
 :::
 
-Outre l'histogramme et les projections, la vision industrielle (contrôle qualité, tri automatisé, guidage de robots) s'appuie massivement sur trois autres catégories de descripteurs statistiques. Dans un contexte industriel, l'objectif est toujours le même : réduire une matrice de plusieurs millions de pixels à quelques valeurs numériques scalaires pour qu'un automate puisse prendre une décision binaire (Accepter/Rejeter) en quelques millisecondes.
+::: {.callout-note icon="false"}
+### Exercice : Décoder une grille de Sudoku
+Prenez l'image d'une grille de Sudoku (photographiée de travers), faites-là tourner jusqu'à ce que les lignes de la grilles soient parfaitement horizontales et verticales. Déduisez ensuite de la projection la position des cases et divisez l'images en autant d'images qu'il y a de cases.
+:::
 
-Voici les concepts incontournables que vous pouvez ajouter à votre cours `.qmd` :
+![Grille de Sudoku](images_pour_les_exercices/SudokuGridRotated.jpg){#img-sudoku-rotated}
+
+Outre l'histogramme et les projections, la vision industrielle (contrôle qualité, tri automatisé, guidage de robots) s'appuie également sur d'autres descripteurs statistiques. Dans un contexte industriel, l'objectif est toujours le même : réduire une matrice de plusieurs millions de pixels à quelques valeurs numériques scalaires pour qu'un automate puisse prendre une décision binaire (Accepter/Rejeter) en quelques millisecondes.
+
 
 ## Les moments statistiques globaux (Analyse de la luminance)
 

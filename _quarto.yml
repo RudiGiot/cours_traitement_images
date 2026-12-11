@@ -17,10 +17,12 @@ book:
         - 02_codage_couleurs.qmd
     - part: "II. Traitements de Base"
       chapters:
-        - 03_operations_statistiques.qmd
-        - 04_operations_pixel_vers_pixel.qmd
-        - 05_operations_voisinage.qmd
-        - 06_operations_geometriques.qmd
+        - 03_operations_geometriques.qmd
+        - 04_operations_statistiques.qmd
+        - 05_operations_pixel_vers_pixel.qmd
+        - 06_operations_voisinage.qmd
+        - 07_operations_morphologiques.qmd
+        - 08_labellistation.qmd
     - part: "III. Cas d'Utilisation"
       chapters:
         - 10_use_cases_industrie.qmd
