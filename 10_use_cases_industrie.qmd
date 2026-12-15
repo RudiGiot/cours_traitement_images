@@ -4,9 +4,9 @@ Ce dernier chapitre rassemble l'ensemble des briques vues depuis le début du co
 
 ---
 
-## Use Case 1 : Planimétrie cellulaire en microscopie
+## Planimétrie cellulaire en microscopie
 
-#### Contexte et objectif
+### Contexte et objectif
 En biologie cellulaire, en histologie ou en science des matériaux (métallographie), la mesure manuelle de la surface des cellules sur des coupes microscopiques est fastidieuse et sujette aux biais humains. 
 
 À partir d'une image de coupe microscopique (`Planimeter.png`) contenant un ensemble de cellules ainsi qu'un **étalon carré de surface réelle connue** ($S_{\text{étalon}}$) placé en bas de page, votre mission est de concevoir un outil automatisé capable d'isoler chaque cellule, de convertir son aire en pixels en surface physique réelle et de produire un rapport statistique complet.
@@ -23,6 +23,7 @@ Vous structurerez votre programme en 6 étapes modulaires :
 
 1. **Prétraitement et débruitage**
    * Chargez `Planimeter.png` en niveaux de gris.
+   ![Image Planimètre (`Planimeter.png`)](/images_pour_les_exercices/Planimeter.png)
    * Analysez son histogramme (`cv2.calcHist`) pour évaluer le contraste entre les cellules, les membranes et le fond.
    * Appliquez un léger filtrage (médian ou gaussien) si nécessaire afin d'atténuer le grain du capteur sans rompre les parois fines.
 
@@ -103,7 +104,7 @@ En plus de votre script Python fonctionnel, répondez aux questions suivantes da
   *(Un disque parfait vaut $1$ ; une cellule très allongée ou irrégulière tend vers $0$).* Classez les cellules selon leur morphologie dans le fichier CSV exporté.
 :::
 
-## Use Case 2 : Lecteur et extracteur de grille de « Mots Mêlés »
+## Lecteur et extracteur de grille de « Mots Mêlés »
 
 ### Contexte et objectif
 La numérisation automatique de documents structurés (grilles de Sudoku, mots mêlés, tableaux administratifs, formulaires QCM) constitue un cas d'école complet de la vision par ordinateur classique. 
@@ -214,7 +215,7 @@ Transformez votre extracteur en véritable **solveur visuel de mots mêlés** :
 3. **Rétro-projection (Réalité Augmentée) :** Surlignez les mots trouvés en couleur semi-transparente (*Alpha Blending*) sur l'image redressée, puis appliquez la **transformation de perspective inverse** (`M_inv = np.linalg.inv(M_perspective)` dans `cv2.warpPerspective`) pour re-projeter le surlignage directement sur la photographie inclinée d'origine !
 :::
 
-## Use Case 3 : Comptage et suivi de colis sur tapis roulant (Flux vidéo)
+## Comptage et suivi de colis sur tapis roulant (Flux vidéo)
 
 ### Contexte et objectif
 Dans l'industrie logistique et le contrôle qualité automatisé, des caméras fixes placées à la verticale au-dessus des convoyeurs permettent de compter les pièces, de vérifier leur gabarit et de détecter d'éventuels bourrages en temps réel — le tout sans capteur laser physique supplémentaire.
@@ -348,7 +349,7 @@ Dans votre compte-rendu accompagnant la vidéo annotée et le script Python, ana
 * **Mesure de vitesse du convoyeur :** En moyennant le déplacement inter-images $(\Delta x, \Delta y)$ des objets suivis et en utilisant la cadence `CAP_PROP_FPS`, estimez en temps réel la vitesse de défilement du tapis (en pixels/seconde, puis en cm/s avec un étalon).
 :::
 
-## Use Case 4 : Résoudre « Où est Charlie ? » (Détection dans une scène complexe)
+## Résoudre « Où est Charlie ? » (Détection dans une scène complexe)
 
 ### Contexte et objectif
 Contrairement aux trois études de cas précédentes — où le fond était relativement homogène (microscopie, feuille blanche, tapis roulant) —, une planche du jeu *« Où est Charlie ? »* constitue un environnement **hyper-encombré** (*cluttered scene*) : des centaines de personnages se chevauchent, la cible n'occupe parfois que 0,1 % de la surface de l'image, son échelle varie d'une planche à l'autre, et de nombreux leurres visuels (parasols, tentes de cirque, rayures similaires) piègent les détecteurs naïfs.
@@ -473,28 +474,28 @@ Dans votre compte-rendu accompagnant le code et les résultats sur au moins deux
 * **Architecture hybride classique + Deep Learning (Esprit R-CNN) :** Conservez vos étapes 1 à 3 comme générateur rapide de propositions de régions (*Region Proposal*), puis remplacez le *Template Matching* (étape 4) par un classifieur neuronal léger (ou un modèle de détection de visages / fine-tuning de YOLO sur des vignettes de Charlie). Comparez les taux de détection sur des planches où Charlie est partiellement occulté.
 :::
 
-## Use Case 5 : Photographie computationnelle – Focus Stacking (Macro tout-net) et carte de profondeur
+## Photographie computationnelle – Focus Stacking (Macro tout-net) et carte de profondeur
 
 ### Contexte et objectif
 En macrophotographie (et en microscopie optique), les lois de l'optique imposent une contrainte physique implacable : plus le grandissement est important et plus la distance de mise au point est courte, plus la **profondeur de champ** (*Depth of Field* ou *DoF*) devient mince (parfois moins d'un millimètre). Fermer le diaphragme à $f/22$ n'est pas une solution miracle, car le phénomène de **diffraction** dégrade alors la netteté globale de l'image.
 
 La solution computationnelle consiste à réaliser un **Focus Stacking** (ou empilement de mise au point) :
 
-1. On capture une pile de clichés $I_1, I_2, \dots, I_N$ (ici $N=5$, fichiers `stack_01.jpg` à `stack_05.jpg`) en déplaçant pas à pas le plan de focalisation de l'avant vers l'arrière de la scène.
+1. On capture une pile de clichés $I_1, I_2, \dots, I_N$ (ici $N=5$, fichiers `Montre_macro1.jpg` à `Montre_macro5.jpg`) en déplaçant pas à pas le plan de focalisation de l'avant vers l'arrière de la scène.
 2. Un algorithme évalue la netteté locale de chaque pixel à travers la pile.
 3. On synthétise une image composite « tout-net » (*Extended Depth of Field* ou *EDoF*) en prélevant pour chaque coordonnée $(x, y)$ le pixel le plus net.
 4. On en déduit indirectement une **carte de profondeur** (*depth map*) de la scène, visualisée à l'aide d'une table de correspondance (LUT) de pseudo-couleurs.
 
 ::: {layout-ncol=5}
-![Premier plan (`stack_01.jpg`)](stack_01.jpg)
+![Premier plan (`Montre_macro1.jpg`)](/images_pour_les_exercices/Montre_macro1.jpeg)
 
-![Mi-avant (`stack_02.jpg`)](stack_02.jpg)
+![Mi-avant (`Montre_macro2.jpg`)](/images_pour_les_exercices/Montre_macro2.jpeg)
 
-![Centre (`stack_03.jpg`)](stack_03.jpg)
+![Centre (`Montre_macro3.jpg`)](/images_pour_les_exercices/Montre_macro3.jpeg)
 
-![Mi-arrière (`stack_04.jpg`)](stack_04.jpg)
+![Mi-arrière (`Montre_macro4.jpg`)](/images_pour_les_exercices/Montre_macro4.jpeg)
 
-![Arrière-plan (`stack_05.jpg`)](stack_05.jpg)
+![Arrière-plan (`Montre_macro5.jpg`)](/images_pour_les_exercices/Montre_macro5.jpeg)
 :::
 
 ::: {.callout-note title="Synthèse des chapitres mobilisés"}
@@ -605,7 +606,7 @@ Dans votre compte-rendu accompagnant le code et les images générées, analysez
 * **Reconstruction 3D :** Exportez la carte de profondeur lissée au format nuage de points 3D (`.ply` ou `.obj`) en associant chaque pixel $(x, y)$ à sa coordonnée $Z \propto \text{idx\_map}(x, y)$ et à sa couleur issue de `macro_tout_net.jpg` pour l'inspecter dans MeshLab, Blender ou Matplotlib 3D.
 :::
 
-## Use Case 6 : Numérisation automatique de bulletins de virement bancaire (ICR)
+## Numérisation automatique de bulletins de virement bancaire (ICR)
 
 ### Contexte et objectif
 Le traitement automatisé des ordres de virement papier (chèques, bulletins SEPA, formulaires administratifs) est l'un des plus anciens succès industriels de la vision par ordinateur. Contrairement à un document libre, un bulletin bancaire possède une **structure normalisée**, mais présente en pratique de fortes contraintes : inclinaison lors du passage au scanner, formulaires pré-imprimés chargés de cases, écriture manuscrite qui déborde sur les bordures, champs optionnels laissés vides et caractères parfois accolés.
@@ -746,7 +747,7 @@ Dans votre compte-rendu accompagnant le script Python et les résultats sur l'en
   2. Vérifiez automatiquement la validité des numéros IBAN reconstitués par l'algorithme **Mod-97** et exportez le résultat final de chaque bulletin dans un fichier structuré `virements_extraits.json`.
 :::
 
-## Use Case 7 : Redressement et découpage automatique de planches de bande dessinée
+## Redressement et découpage automatique de planches de bande dessinée
 
 ### Contexte et objectif
 Les plateformes de lecture numérique (mode *Guided View* sur smartphone ou tablette) ainsi que les pipelines d'indexation patrimoniale ou d'entraînement d'IA doivent être capables de convertir des albums scannés en séquences de **cases individuelles** rigoureusement ordonnées.
@@ -911,7 +912,7 @@ Dans votre compte-rendu accompagnant le code et les dossiers de cases extraites 
 * **Détection des phylactères (bulles de dialogue) :** À l'intérieur de chaque case exportée, segmentez les bulles (zones très claires, compactes et entourées d'un contour noir fermé) afin d'extraire automatiquement le texte des dialogues par OCR.
 :::
 
-## Use Case 8 : Résolution visuelle de labyrinthes (Morphologie topologique vs Graphes)
+## Résolution visuelle de labyrinthes (Morphologie topologique vs Graphes)
 
 ### Contexte et objectif
 La résolution automatique d'un labyrinthe à partir d'une image scannée ou photographiée est un problème emblématique à la frontière entre **traitement d'images bas niveau** et **algorithmique de graphes**.
