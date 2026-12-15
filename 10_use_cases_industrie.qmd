@@ -1,4 +1,4 @@
-# Études de cas (Use Cases)
+# Études de cas
 
 Ce dernier chapitre rassemble l'ensemble des briques vues depuis le début du cours (statistiques, filtrage, seuillage, morphologie mathématique, labellisation et LUT) au sein de pipelines complets issus de problématiques réelles. L'objectif n'est plus d'appeler une fonction OpenCV isolée, mais de concevoir une chaîne de traitement robuste, mesurable et reproductible.
 
@@ -22,8 +22,7 @@ Selon le type de coloration ou de microscope utilisé, les **parois cellulaires*
 Vous structurerez votre programme en 6 étapes modulaires :
 
 1. **Prétraitement et débruitage**
-   * Chargez `Planimeter.png` en niveaux de gris.
-   ![Image Planimètre (`Planimeter.png`)](/images_pour_les_exercices/Planimeter.png)
+   * Chargez ([`Planimeter.png`](/images_pour_les_exercices/Planimeter.png){target="_blank"}) en niveaux de gris.
    * Analysez son histogramme (`cv2.calcHist`) pour évaluer le contraste entre les cellules, les membranes et le fond.
    * Appliquez un léger filtrage (médian ou gaussien) si nécessaire afin d'atténuer le grain du capteur sans rompre les parois fines.
 
@@ -109,7 +108,7 @@ En plus de votre script Python fonctionnel, répondez aux questions suivantes da
 ### Contexte et objectif
 La numérisation automatique de documents structurés (grilles de Sudoku, mots mêlés, tableaux administratifs, formulaires QCM) constitue un cas d'école complet de la vision par ordinateur classique. 
 
-À partir d'une photographie ou d'un scan de grille de mots mêlés (`mots_meles.jpg`) — potentiellement prise de biais et soumise à un éclairage non uniforme —, votre mission est de concevoir un pipeline complet capable de **redresser la grille**, **effacer le quadrillage sans dégrader les caractères**, **isoler et indexer chaque lettre** selon sa position `(ligne, colonne)`, puis de **normaliser chaque caractère** afin qu'il puisse être reconnu par un algorithme d'OCR ou un réseau de neurones.
+À partir d'une photographie ou d'un scan de grille de mots mêlés ([`mots_meles.jpg`](/images_pour_les_exercices/mots_meles.jpg){target="_blank"}) — potentiellement prise de biais et soumise à un éclairage non uniforme —, votre mission est de concevoir un pipeline complet capable de **redresser la grille**, **effacer le quadrillage sans dégrader les caractères**, **isoler et indexer chaque lettre** selon sa position `(ligne, colonne)`, puis de **normaliser chaque caractère** afin qu'il puisse être reconnu par un algorithme d'OCR ou un réseau de neurones.
 
 ::: {.callout-note title="Synthèse des chapitres mobilisés"}
 Ce projet fait appel à presque toute la boîte à outils du cours : **homographie** (redressement de perspective), **seuillage adaptatif**, **opérations morphologiques directionnelles** (extraction de lignes), **opérations dyadiques** (soustraction/masquage), **labellisation** et **redimensionnement conservant le ratio d'aspect**.
@@ -215,12 +214,12 @@ Transformez votre extracteur en véritable **solveur visuel de mots mêlés** :
 3. **Rétro-projection (Réalité Augmentée) :** Surlignez les mots trouvés en couleur semi-transparente (*Alpha Blending*) sur l'image redressée, puis appliquez la **transformation de perspective inverse** (`M_inv = np.linalg.inv(M_perspective)` dans `cv2.warpPerspective`) pour re-projeter le surlignage directement sur la photographie inclinée d'origine !
 :::
 
-## Comptage et suivi de colis sur tapis roulant (Flux vidéo)
+## Comptage et suivi de colis sur tapis roulant
 
 ### Contexte et objectif
 Dans l'industrie logistique et le contrôle qualité automatisé, des caméras fixes placées à la verticale au-dessus des convoyeurs permettent de compter les pièces, de vérifier leur gabarit et de détecter d'éventuels bourrages en temps réel — le tout sans capteur laser physique supplémentaire.
 
-À partir d'une séquence vidéo filmée en vue de dessus par une caméra fixe (`tapis_roulant.mp4`), où des caisses en carton défilent sur un tapis roulant, votre mission consiste à développer un pipeline temps réel capable de **modéliser automatiquement l'arrière-plan**, **détecter chaque colis en mouvement**, **suivre sa trajectoire d'une image à l'autre** et **incrémenter un compteur unique** au franchissement d'une ligne virtuelle.
+À partir d'une séquence vidéo filmée en vue de dessus par une caméra fixe ([`tapis_roulant.mp4`](/images_pour_les_exercices/tapis_roulant.mp4){target="_blank"}), où des caisses en carton défilent sur un tapis roulant, votre mission consiste à développer un pipeline temps réel capable de **modéliser automatiquement l'arrière-plan**, **détecter chaque colis en mouvement**, **suivre sa trajectoire d'une image à l'autre** et **incrémenter un compteur unique** au franchissement d'une ligne virtuelle.
 
 ::: {.callout-note title="Synthèse des chapitres mobilisés"}
 Ce cas d'usage transpose les outils du cours au domaine temporel (**flux vidéo**) : **statistiques / filtre médian temporel** (modélisation du fond), **opérations dyadiques** (`cv2.absdiff`), **redimensionnement et ROI** (accélération temps réel), **opérations morphologiques** (nettoyage des masques) et **labellisation** (`cv2.connectedComponentsWithStats`).
@@ -349,12 +348,12 @@ Dans votre compte-rendu accompagnant la vidéo annotée et le script Python, ana
 * **Mesure de vitesse du convoyeur :** En moyennant le déplacement inter-images $(\Delta x, \Delta y)$ des objets suivis et en utilisant la cadence `CAP_PROP_FPS`, estimez en temps réel la vitesse de défilement du tapis (en pixels/seconde, puis en cm/s avec un étalon).
 :::
 
-## Résoudre « Où est Charlie ? » (Détection dans une scène complexe)
+## Résoudre « Où est Charlie ? »
 
 ### Contexte et objectif
 Contrairement aux trois études de cas précédentes — où le fond était relativement homogène (microscopie, feuille blanche, tapis roulant) —, une planche du jeu *« Où est Charlie ? »* constitue un environnement **hyper-encombré** (*cluttered scene*) : des centaines de personnages se chevauchent, la cible n'occupe parfois que 0,1 % de la surface de l'image, son échelle varie d'une planche à l'autre, et de nombreux leurres visuels (parasols, tentes de cirque, rayures similaires) piègent les détecteurs naïfs.
 
-Votre mission est de concevoir un pipeline de vision classique en deux temps — inspiré de l'architecture historique **proposition de régions + vérification** — capable de localiser Charlie (ou de proposer un Top-3 classé par score de confiance) dans une planche haute résolution, puis de le mettre en évidence par un effet « projecteur ».
+Votre mission est de concevoir un pipeline de vision classique en deux temps — inspiré de l'architecture historique **proposition de régions + vérification** — capable de localiser Charlie (ou de proposer un Top-3 classé par score de confiance) dans trois planches haute résolution ([`Waldo1.jpeg`](/images_pour_les_exercices/Waldo1.jpeg){target="_blank"}), ([`Waldo2.jpeg`](/images_pour_les_exercices/Waldo2.jpeg){target="_blank"}) et ([`Waldo3.jpeg`](/images_pour_les_exercices/Waldo3.jpeg){target="_blank"}) puis de le mettre en évidence par un effet « projecteur ».
 
 ::: {.callout-note title="Synthèse des chapitres mobilisés"}
 Ce cas d'usage combine l'espace colorimétrique **HSV**, les **opérations dyadiques** (`OR`, `AND`, *Alpha Blending*), la **convolution 2D** (détection de motifs périodiques), la **morphologie mathématique**, la **labellisation** et le **redimensionnement multi-échelle**.
@@ -611,7 +610,7 @@ Dans votre compte-rendu accompagnant le code et les images générées, analysez
 ### Contexte et objectif
 Le traitement automatisé des ordres de virement papier (chèques, bulletins SEPA, formulaires administratifs) est l'un des plus anciens succès industriels de la vision par ordinateur. Contrairement à un document libre, un bulletin bancaire possède une **structure normalisée**, mais présente en pratique de fortes contraintes : inclinaison lors du passage au scanner, formulaires pré-imprimés chargés de cases, écriture manuscrite qui déborde sur les bordures, champs optionnels laissés vides et caractères parfois accolés.
 
-À partir d'un jeu de bulletins scannés — un formulaire vierge de référence (`virement_vierge.webp`) et plusieurs ordres remplis à la main (`virement_01.webp`, `virement_02.webp`, `virement_03.webp`) —, votre mission consiste à concevoir un pipeline capable de **redresser chaque bulletin**, **effacer le formulaire pré-imprimé sans abîmer l'écriture manuscrite**, **localiser automatiquement chaque champ** (date, montant, IBAN donneur d'ordre, nom, IBAN bénéficiaire, BIC, communication) et **segmenter les caractères** dans l'ordre de lecture afin de préparer leur reconnaissance (*ICR — Intelligent Character Recognition*).
+À partir d'un jeu de bulletins scannés — un formulaire vierge de référence ([`virement_vierge.webp`](/images_pour_les_exercices/virement_vierge.webp){target="_blank"}) et plusieurs ordres remplis à la main ([`virement_01.webp`](/images_pour_les_exercices/virement_01.webp){target="_blank"}) , ([`virement_02.webp`](/images_pour_les_exercices/virement_02.webp){target="_blank"}), ([`virement_03.webp`](/images_pour_les_exercices/virement_03.webp){target="_blank"}) —, votre mission consiste à concevoir un pipeline capable de **redresser chaque bulletin**, **effacer le formulaire pré-imprimé sans abîmer l'écriture manuscrite**, **localiser automatiquement chaque champ** (date, montant, IBAN donneur d'ordre, nom, IBAN bénéficiaire, BIC, communication) et **segmenter les caractères** dans l'ordre de lecture afin de préparer leur reconnaissance (*ICR — Intelligent Character Recognition*).
 
 ::: {.callout-note title="Synthèse des chapitres mobilisés"}
 Ce cas d'usage combine l'ensemble de la chaîne de traitement de documents : **détection de contours et homographie** (recalage sur gabarit), **analyse des canaux RGB / HSV** (*drop-out color*), **opérations dyadiques** (comparaison avec la soustraction de modèle), **morphologie mathématique** (nettoyage et regroupement en mots), **labellisation** et **normalisation de vignettes**.
@@ -754,7 +753,7 @@ Les plateformes de lecture numérique (mode *Guided View* sur smartphone ou tabl
 
 En pratique, la numérisation d'une bande dessinée combine plusieurs difficultés classiques : inclinaison de la page sur la vitre du scanner, contraste variable entre le papier (parfois légèrement jauni ou gris) et le fond du scanner, marges externes quasi inexistantes sur certains recadrages, numéros de page parasites dans les marges, cases aux géométries asymétriques et éléments graphiques débordant légèrement du cadre.
 
-À partir d'un jeu de planches variées (`BD1.webp`, `BD2.webp`, `BD3.webp`), votre mission consiste à concevoir un outil automatisé capable de **redresser chaque planche**, **isoler chaque case sans l'amputer ni inclure le numéro de page**, **reconstituer l'ordre de lecture naturel** (bande par bande, de gauche à droite) et **exporter les cases numérotées** dans des fichiers séparés (`planche_01_case_01.png`, `planche_01_case_02.png`, etc.).
+À partir d'un jeu de planches variées ([`BD1.jpg`](/images_pour_les_exercices/BD1.jpg){target="_blank"}), ([`BD2.jpg`](/images_pour_les_exercices/BD2.jpg){target="_blank"}) et ([`BD3.jpg`](/images_pour_les_exercices/BD3.jpg){target="_blank"}) votre mission consiste à concevoir un outil automatisé capable de **redresser chaque planche**, **isoler chaque case sans l'amputer ni inclure le numéro de page**, **reconstituer l'ordre de lecture naturel** (bande par bande, de gauche à droite) et **exporter les cases numérotées** dans des fichiers séparés (`planche_01_case_01.png`, `planche_01_case_02.png`, etc.).
 
 ::: {.callout-note title="Synthèse des chapitres mobilisés"}
 Ce cas d'usage fait appel à la **détection de contours et transformée de Hough** (estimation d'angle), aux **transformations affines** (`warpAffine`), à la **gestion des bords (*padding*)**, au **seuillage adaptatif / Otsu**, à la **morphologie mathématique** (fermeture des cadres fins), à la **hiérarchie de contours** (`RETR_EXTERNAL`) et à un **algorithme de tri géométrique 2D**.
@@ -912,12 +911,12 @@ Dans votre compte-rendu accompagnant le code et les dossiers de cases extraites 
 * **Détection des phylactères (bulles de dialogue) :** À l'intérieur de chaque case exportée, segmentez les bulles (zones très claires, compactes et entourées d'un contour noir fermé) afin d'extraire automatiquement le texte des dialogues par OCR.
 :::
 
-## Résolution visuelle de labyrinthes (Morphologie topologique vs Graphes)
+## Résolution visuelle de labyrinthes
 
 ### Contexte et objectif
 La résolution automatique d'un labyrinthe à partir d'une image scannée ou photographiée est un problème emblématique à la frontière entre **traitement d'images bas niveau** et **algorithmique de graphes**.
 
-À partir d'un jeu de labyrinthes aux caractéristiques hétérogènes (`Maze1.webp`, `Maze2.webp`, `Maze3.webp`) — présentant des murs fins ou épais, noirs ou colorés (cyan), des pages légèrement inclinées, des taches de poussière sur le papier et des entrées/sorties placées à des endroits variables —, votre mission est de concevoir un programme capable de **segmenter proprement les murs**, **trouver automatiquement le chemin reliant l'entrée à la sortie**, et **tracer ce chemin en couleur au centre des couloirs** sur l'image d'origine.
+À partir d'un jeu de labyrinthes aux caractéristiques hétérogènes ([`Maze1.png`](/images_pour_les_exercices/Maze1.png){target="_blank"}), ([`Maze2.png`](/images_pour_les_exercices/Maze2.png){target="_blank"}), ([`Maze3.png`](/images_pour_les_exercices/Maze3.png){target="_blank"}) — présentant des murs fins ou épais, noirs ou colorés (cyan), des pages légèrement inclinées, des taches de poussière sur le papier et des entrées/sorties placées à des endroits variables —, votre mission est de concevoir un programme capable de **segmenter proprement les murs**, **trouver automatiquement le chemin reliant l'entrée à la sortie**, et **tracer ce chemin en couleur au centre des couloirs** sur l'image d'origine.
 
 ::: {.callout-note title="Synthèse des chapitres mobilisés"}
 Ce dernier projet rassemble la quasi-totalité du cours : **espaces colorimétriques** (gestion de murs colorés), **seuillage automatique**, **labellisation** (filtrage du bruit et topologie des murs), **opérations morphologiques calibrées**, **transformée en distance** et **parcours de plus court chemin**.
