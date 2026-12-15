@@ -133,6 +133,79 @@ for label_id in range(1, nb_labels):
 
 ---
 
+Voici les compléments à insérer dans votre chapitre sur la labellisation :
+
+---
+
+## Visualisation des labels
+
+Lors de vos premiers tests, vous constaterez rapidement un phénomène déroutant : si vous tentez d'afficher directement la matrice `labels` renvoyée par OpenCV avec `cv2.imshow()`, **l'image apparaît entièrement noire**.
+
+::: {.callout-warning title="Pourquoi l'affichage naïf échoue ?"}
+
+1. **Le problème de type :** La matrice `labels` n'est pas en 8 bits (`uint8`), mais en **entiers 32 bits signés (`int32`)** pour pouvoir gérer plus de 255 objets.
+2. **Le problème d'échelle :** Le fond vaut `0`, le premier objet vaut `1`, le second vaut `2`, le troisième `3`, etc. Sur une échelle de 0 à 255, les niveaux de gris `1`, `2` ou `3` sont rigoureusement impossibles à distinguer du noir à l'œil nu.
+:::
+
+#### Solution : Colorisation par Table de Correspondance (LUT)
+
+Pour inspecter visuellement le résultat d'une labellisation, la méthode standard consiste à attribuer une couleur aléatoire distincte à chaque label, en veillant à ce que le label `0` (le fond) reste strictement noir (`[0, 0, 0]`).
+
+Puisque nous disposons du nombre exact de labels `nb_labels`, nous pouvons pré-calculer cette table de correspondance en NumPy et l'appliquer instantanément :
+
+```python
+import cv2
+import numpy as np
+
+# 1. Labellisation
+nb_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(binaire)
+
+# 2. Création d'une table de couleurs aléatoires (une couleur par label)
+np.random.seed(42)  # Pour avoir toujours les mêmes couleurs à chaque exécution
+couleurs = np.random.randint(50, 255, size=(nb_labels, 3), dtype=np.uint8)
+
+# Règle cruciale : le fond (label 0) doit impérativement rester noir
+couleurs[0] = [0, 0, 0]
+
+# 3. Application de la table de correspondance par indexation directe (LUT)
+img_labels_colores = couleurs[labels]
+
+# 4. Affichage et sauvegarde
+cv2.imshow("Objets labellisés", img_labels_colores)
+cv2.waitKey(0)
+cv2.destroyAllWindows()
+
+```
+
+---
+
+## Limites de la labellisation et ouverture : vers la segmentation avancée
+
+Bien que la labellisation soit un outil fondamental, elle se heurte à deux limites majeures en vision par ordinateur :
+
+### Le problème des objets en contact (Le Watershed)
+
+La labellisation repose entièrement sur la continuité des pixels blancs. Si deux cellules se chevauchent légèrement (dans `Planimeter.png`) ou si deux lettres se touchent à cause d'une bavure d'encre (dans `mots_meles.jpg`), l'algorithme ne verra qu'une seule et unique composante connexe géante.
+
+Pour séparer ces objets agglomérés, il faut faire appel à la **segmentation par ligne de partage des eaux (*Watershed*)**, qui constitue la suite naturelle de ce cours :
+
+1. On calcule d'abord la **Transformée en distance** (`cv2.distanceTransform`) : chaque pixel blanc prend pour valeur sa distance au pixel noir le plus proche. Le centre de chaque objet devient ainsi un "sommet" topographique.
+2. On extrait les maxima locaux pour servir de marqueurs (les germes ou sources).
+3. On applique l'algorithme du **Watershed** (`cv2.watershed`) : on imagine l'image comme un relief topographique inversé que l'on inonde à partir des marqueurs. Aux endroits où les eaux de deux sources distinctes se rencontrent, l'algorithme érige des "digues", découpant proprement les deux objets le long de leur zone de contact naturelle.
+
+```
+       Objet fusionné              Transformée en distance              Ligne de partage des eaux
+                                        (Deux sommets)                        (Séparation)
+       [  O === O  ]            =>       [  ▲ ··· ▲  ]           =>           [  O  |  O  ]
+
+```
+
+### Absence de hiérarchie et de géométrie de frontière
+
+La labellisation identifie des *régions*, mais elle n'extrait pas la forme du contour ni les relations d'inclusion (par exemple, un trou à l'intérieur d'un objet, ou un objet dans un trou).
+
+Pour obtenir la structure vectorielle d'un contour, calculer un périmètre exact ou gérer des inclusions d'objets, nous verrons dans le chapitre suivant l'algorithme d'extraction de contours d'OpenCV (`cv2.findContours()`), qui s'appuie sur une structure d'arbre hiérarchique.
+
 ## Exercices et Projet
 
 ::: {.callout-important title="Exercices : Extraction d'objets et prétraitement"}
@@ -141,27 +214,16 @@ for label_id in range(1, nb_labels):
    *Veillez à ce que chaque fichier exporté ne contienne que la forme concernée (et non les morceaux d'une forme voisine qui empièterait sur sa boîte englobante).*
 
 2. **Segmentation d'une grille de « Mots Mêlés » :**
-   En vous appuyant sur le principe du *Connected-Component Labeling* ([Wikipedia : Connected-component labeling](https://en.wikipedia.org/wiki/Connected-component_labeling)), chargez une grille de « Mots Mêlés » numérisée (`mots_meles.jpg`), **faites disparaître la grille** puis attribuez un label unique à chacune des lettres.
+   Chargez une grille de « Mots Mêlés » numérisée (`mots_meles.jpg`), **faites disparaître la grille** puis attribuez un label unique à chacune des lettres.
    
    *Indices :*
    * Pensez à inverser l'image si les lettres sont noires sur fond blanc (`cv2.THRESH_BINARY_INV`).
-   * Pour éliminer les lignes horizontales et verticales de la grille sans détruire les lettres, vous pouvez exploiter des **ouvertures morphologiques** avec des éléments structurants linéaires (un noyau très large et fin pour isoler les lignes horizontales, un noyau très haut et fin pour les lignes verticales), puis soustraire la grille détectée de l'image binaire.
+   * Pour éliminer les lignes horizontales et verticales de la grille sans détruire les lettres, vous pouvez essayer des **ouvertures morphologiques** avec des éléments structurants linéaires (un noyau très large et fin pour isoler les lignes horizontales, un noyau très haut et fin pour les lignes verticales), puis soustraire la grille détectée de l'image binaire.
    * Alternativement, observez si la grille forme une unique composante connexe de très grande surface par rapport aux lettres !
 :::
 
 ::: {.callout-tip title="Note technique : Lire un fichier .gif en Python"}
 La fonction `cv2.imread()` d'OpenCV ne prend pas toujours en charge le format `.gif` nativement et peut renvoyer `None`. Pour charger `formes_geometriques.gif`, utilisez soit `PIL.Image` (Pillow) converti en tableau NumPy, soit la première frame via `cv2.VideoCapture('formes_geometriques.gif')`.
-:::
-
-::: {.callout-important title="Projet : Planimétrie cellulaire (`Planimeter.png`)"}
-L'objectif de ce projet est de réaliser un outil automatisé de mesure de surface réelle à partir d'une image de microscopie ou de planimétrie.
-
-À partir de l'image `Planimeter.png` :
-1. **Prétraitement :** Binarisez l'image et appliquez les opérations morphologiques appropriées pour fermer les contours éventuels, combler les trous internes des cellules et supprimer le bruit résiduel.
-2. **Labellisation :** Isolez individuellement toutes les cellules ainsi que l'**étalon carré** situé en bas de page.
-3. **Calibration métrique :** Mesurez l'aire en pixels ($A_{\text{étalon, px}}$) de l'étalon carré. Connaissant sa surface physique réelle ($S_{\text{étalon}}$), déduisez le facteur de conversion :
-   $$k = \frac{S_{\text{étalon}}}{A_{\text{étalon, px}}} \quad (\text{en unité réelle}^2 / \text{pixel}^2)$$
-4. **Calcul et restitution :** Calculez la surface réelle de chaque cellule ($S_i = k \cdot A_{i,\text{px}}$), annotez chaque cellule directement sur l'image originale avec son numéro de label et sa surface (`cv2.putText` au niveau du centroïde), puis exportez un tableau récapitulatif (console ou CSV).
 :::
 
 ---
