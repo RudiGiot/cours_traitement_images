@@ -17,3 +17,5 @@ __pycache__/
 *.mp4
 *.avi
 **/*.quarto_ipynb
+
+!/images_pour_les_exercices/tapis_roulant.mp4
