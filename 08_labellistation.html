@@ -258,7 +258,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./10_use_cases_industrie.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Use cases</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Études de cas (Use Cases)</span></span></a>
   </div>
 </li>
       </ul>
@@ -276,8 +276,10 @@ window.Quarto = {
   <li><a href="#notion-de-connexité" id="toc-notion-de-connexité" class="nav-link active" data-scroll-target="#notion-de-connexité"><span class="header-section-number">8.1</span> Notion de connexité</a></li>
   <li><a href="#lalgorithme-classique-en-deux-passes-two-pass-algorithm" id="toc-lalgorithme-classique-en-deux-passes-two-pass-algorithm" class="nav-link" data-scroll-target="#lalgorithme-classique-en-deux-passes-two-pass-algorithm"><span class="header-section-number">8.2</span> L’algorithme classique en deux passes (<em>Two-Pass Algorithm</em>)</a></li>
   <li><a href="#implémentation-avec-opencv" id="toc-implémentation-avec-opencv" class="nav-link" data-scroll-target="#implémentation-avec-opencv"><span class="header-section-number">8.3</span> Implémentation avec OpenCV</a></li>
-  <li><a href="#exercices-et-projet" id="toc-exercices-et-projet" class="nav-link" data-scroll-target="#exercices-et-projet"><span class="header-section-number">8.4</span> Exercices et Projet</a></li>
-  <li><a href="#références-complémentaires" id="toc-références-complémentaires" class="nav-link" data-scroll-target="#références-complémentaires"><span class="header-section-number">8.5</span> Références complémentaires</a></li>
+  <li><a href="#visualisation-des-labels" id="toc-visualisation-des-labels" class="nav-link" data-scroll-target="#visualisation-des-labels"><span class="header-section-number">8.4</span> Visualisation des labels</a></li>
+  <li><a href="#limites-de-la-labellisation-et-ouverture-vers-la-segmentation-avancée" id="toc-limites-de-la-labellisation-et-ouverture-vers-la-segmentation-avancée" class="nav-link" data-scroll-target="#limites-de-la-labellisation-et-ouverture-vers-la-segmentation-avancée"><span class="header-section-number">8.5</span> Limites de la labellisation et ouverture : vers la segmentation avancée</a></li>
+  <li><a href="#exercices-et-projet" id="toc-exercices-et-projet" class="nav-link" data-scroll-target="#exercices-et-projet"><span class="header-section-number">8.6</span> Exercices et Projet</a></li>
+  <li><a href="#références-complémentaires" id="toc-références-complémentaires" class="nav-link" data-scroll-target="#références-complémentaires"><span class="header-section-number">8.7</span> Références complémentaires</a></li>
   </ul>
 </nav>
     </div>
@@ -563,9 +565,80 @@ window.Quarto = {
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    masque_objet <span class="op">=</span> (labels[y:y<span class="op">+</span>h, x:x<span class="op">+</span>w] <span class="op">==</span> label_id).astype(np.uint8) <span class="op">*</span> <span class="dv">255</span></span>
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    cv2.imwrite(<span class="ss">f"objet_</span><span class="sc">{</span>label_id<span class="sc">}</span><span class="ss">.png"</span>, masque_objet)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
+<p>Voici les compléments à insérer dans votre chapitre sur la labellisation :</p>
+<hr>
 </section>
-<section id="exercices-et-projet" class="level2" data-number="8.4">
-<h2 data-number="8.4" class="anchored" data-anchor-id="exercices-et-projet"><span class="header-section-number">8.4</span> Exercices et Projet</h2>
+<section id="visualisation-des-labels" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="visualisation-des-labels"><span class="header-section-number">8.4</span> Visualisation des labels</h2>
+<p>Lors de vos premiers tests, vous constaterez rapidement un phénomène déroutant : si vous tentez d’afficher directement la matrice <code>labels</code> renvoyée par OpenCV avec <code>cv2.imshow()</code>, <strong>l’image apparaît entièrement noire</strong>.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Pourquoi l’affichage naïf échoue ?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Le problème de type :</strong> La matrice <code>labels</code> n’est pas en 8 bits (<code>uint8</code>), mais en <strong>entiers 32 bits signés (<code>int32</code>)</strong> pour pouvoir gérer plus de 255 objets.</li>
+<li><strong>Le problème d’échelle :</strong> Le fond vaut <code>0</code>, le premier objet vaut <code>1</code>, le second vaut <code>2</code>, le troisième <code>3</code>, etc. Sur une échelle de 0 à 255, les niveaux de gris <code>1</code>, <code>2</code> ou <code>3</code> sont rigoureusement impossibles à distinguer du noir à l’œil nu.</li>
+</ol>
+</div>
+</div>
+<section id="solution-colorisation-par-table-de-correspondance-lut" class="level4" data-number="8.4.0.1">
+<h4 data-number="8.4.0.1" class="anchored" data-anchor-id="solution-colorisation-par-table-de-correspondance-lut"><span class="header-section-number">8.4.0.1</span> Solution : Colorisation par Table de Correspondance (LUT)</h4>
+<p>Pour inspecter visuellement le résultat d’une labellisation, la méthode standard consiste à attribuer une couleur aléatoire distincte à chaque label, en veillant à ce que le label <code>0</code> (le fond) reste strictement noir (<code>[0, 0, 0]</code>).</p>
+<p>Puisque nous disposons du nombre exact de labels <code>nb_labels</code>, nous pouvons pré-calculer cette table de correspondance en NumPy et l’appliquer instantanément :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Labellisation</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>nb_labels, labels, stats, centroids <span class="op">=</span> cv2.connectedComponentsWithStats(binaire)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Création d'une table de couleurs aléatoires (une couleur par label)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>np.random.seed(<span class="dv">42</span>)  <span class="co"># Pour avoir toujours les mêmes couleurs à chaque exécution</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>couleurs <span class="op">=</span> np.random.randint(<span class="dv">50</span>, <span class="dv">255</span>, size<span class="op">=</span>(nb_labels, <span class="dv">3</span>), dtype<span class="op">=</span>np.uint8)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Règle cruciale : le fond (label 0) doit impérativement rester noir</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>couleurs[<span class="dv">0</span>] <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Application de la table de correspondance par indexation directe (LUT)</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>img_labels_colores <span class="op">=</span> couleurs[labels]</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Affichage et sauvegarde</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>cv2.imshow(<span class="st">"Objets labellisés"</span>, img_labels_colores)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>cv2.waitKey(<span class="dv">0</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>cv2.destroyAllWindows()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+</section>
+<section id="limites-de-la-labellisation-et-ouverture-vers-la-segmentation-avancée" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="limites-de-la-labellisation-et-ouverture-vers-la-segmentation-avancée"><span class="header-section-number">8.5</span> Limites de la labellisation et ouverture : vers la segmentation avancée</h2>
+<p>Bien que la labellisation soit un outil fondamental, elle se heurte à deux limites majeures en vision par ordinateur :</p>
+<section id="le-problème-des-objets-en-contact-le-watershed" class="level3" data-number="8.5.1">
+<h3 data-number="8.5.1" class="anchored" data-anchor-id="le-problème-des-objets-en-contact-le-watershed"><span class="header-section-number">8.5.1</span> Le problème des objets en contact (Le Watershed)</h3>
+<p>La labellisation repose entièrement sur la continuité des pixels blancs. Si deux cellules se chevauchent légèrement (dans <code>Planimeter.png</code>) ou si deux lettres se touchent à cause d’une bavure d’encre (dans <code>mots_meles.jpg</code>), l’algorithme ne verra qu’une seule et unique composante connexe géante.</p>
+<p>Pour séparer ces objets agglomérés, il faut faire appel à la <strong>segmentation par ligne de partage des eaux (<em>Watershed</em>)</strong>, qui constitue la suite naturelle de ce cours :</p>
+<ol type="1">
+<li>On calcule d’abord la <strong>Transformée en distance</strong> (<code>cv2.distanceTransform</code>) : chaque pixel blanc prend pour valeur sa distance au pixel noir le plus proche. Le centre de chaque objet devient ainsi un “sommet” topographique.</li>
+<li>On extrait les maxima locaux pour servir de marqueurs (les germes ou sources).</li>
+<li>On applique l’algorithme du <strong>Watershed</strong> (<code>cv2.watershed</code>) : on imagine l’image comme un relief topographique inversé que l’on inonde à partir des marqueurs. Aux endroits où les eaux de deux sources distinctes se rencontrent, l’algorithme érige des “digues”, découpant proprement les deux objets le long de leur zone de contact naturelle.</li>
+</ol>
+<pre><code>       Objet fusionné              Transformée en distance              Ligne de partage des eaux
+                                        (Deux sommets)                        (Séparation)
+       [  O === O  ]            =&gt;       [  ▲ ··· ▲  ]           =&gt;           [  O  |  O  ]
+</code></pre>
+</section>
+<section id="absence-de-hiérarchie-et-de-géométrie-de-frontière" class="level3" data-number="8.5.2">
+<h3 data-number="8.5.2" class="anchored" data-anchor-id="absence-de-hiérarchie-et-de-géométrie-de-frontière"><span class="header-section-number">8.5.2</span> Absence de hiérarchie et de géométrie de frontière</h3>
+<p>La labellisation identifie des <em>régions</em>, mais elle n’extrait pas la forme du contour ni les relations d’inclusion (par exemple, un trou à l’intérieur d’un objet, ou un objet dans un trou).</p>
+<p>Pour obtenir la structure vectorielle d’un contour, calculer un périmètre exact ou gérer des inclusions d’objets, nous verrons dans le chapitre suivant l’algorithme d’extraction de contours d’OpenCV (<code>cv2.findContours()</code>), qui s’appuie sur une structure d’arbre hiérarchique.</p>
+</section>
+</section>
+<section id="exercices-et-projet" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="exercices-et-projet"><span class="header-section-number">8.6</span> Exercices et Projet</h2>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -578,11 +651,11 @@ window.Quarto = {
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li><p><strong>Extraction automatique de formes :</strong> Labellisez les différentes formes présentes dans l’image <code>formes_geometriques.gif</code> et sauvegardez automatiquement chacune d’entre elles dans un fichier image séparé (<code>forme_1.png</code>, <code>forme_2.png</code>, etc.). <em>Veillez à ce que chaque fichier exporté ne contienne que la forme concernée (et non les morceaux d’une forme voisine qui empièterait sur sa boîte englobante).</em></p></li>
-<li><p><strong>Segmentation d’une grille de « Mots Mêlés » :</strong> En vous appuyant sur le principe du <em>Connected-Component Labeling</em> (<a href="https://en.wikipedia.org/wiki/Connected-component_labeling">Wikipedia : Connected-component labeling</a>), chargez une grille de « Mots Mêlés » numérisée (<code>mots_meles.jpg</code>), <strong>faites disparaître la grille</strong> puis attribuez un label unique à chacune des lettres.</p>
+<li><p><strong>Segmentation d’une grille de « Mots Mêlés » :</strong> Chargez une grille de « Mots Mêlés » numérisée (<code>mots_meles.jpg</code>), <strong>faites disparaître la grille</strong> puis attribuez un label unique à chacune des lettres.</p>
 <p><em>Indices :</em></p>
 <ul>
 <li>Pensez à inverser l’image si les lettres sont noires sur fond blanc (<code>cv2.THRESH_BINARY_INV</code>).</li>
-<li>Pour éliminer les lignes horizontales et verticales de la grille sans détruire les lettres, vous pouvez exploiter des <strong>ouvertures morphologiques</strong> avec des éléments structurants linéaires (un noyau très large et fin pour isoler les lignes horizontales, un noyau très haut et fin pour les lignes verticales), puis soustraire la grille détectée de l’image binaire.</li>
+<li>Pour éliminer les lignes horizontales et verticales de la grille sans détruire les lettres, vous pouvez essayer des <strong>ouvertures morphologiques</strong> avec des éléments structurants linéaires (un noyau très large et fin pour isoler les lignes horizontales, un noyau très haut et fin pour les lignes verticales), puis soustraire la grille détectée de l’image binaire.</li>
 <li>Alternativement, observez si la grille forme une unique composante connexe de très grande surface par rapport aux lettres !</li>
 </ul></li>
 </ol>
@@ -601,24 +674,10 @@ window.Quarto = {
 <p>La fonction <code>cv2.imread()</code> d’OpenCV ne prend pas toujours en charge le format <code>.gif</code> nativement et peut renvoyer <code>None</code>. Pour charger <code>formes_geometriques.gif</code>, utilisez soit <code>PIL.Image</code> (Pillow) converti en tableau NumPy, soit la première frame via <code>cv2.VideoCapture('formes_geometriques.gif')</code>.</p>
 </div>
 </div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Projet : Planimétrie cellulaire (<code>Planimeter.png</code>)
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>L’objectif de ce projet est de réaliser un outil automatisé de mesure de surface réelle à partir d’une image de microscopie ou de planimétrie.</p>
-<p>À partir de l’image <code>Planimeter.png</code> : 1. <strong>Prétraitement :</strong> Binarisez l’image et appliquez les opérations morphologiques appropriées pour fermer les contours éventuels, combler les trous internes des cellules et supprimer le bruit résiduel. 2. <strong>Labellisation :</strong> Isolez individuellement toutes les cellules ainsi que l’<strong>étalon carré</strong> situé en bas de page. 3. <strong>Calibration métrique :</strong> Mesurez l’aire en pixels (<span class="math inline">\(A_{\text{étalon, px}}\)</span>) de l’étalon carré. Connaissant sa surface physique réelle (<span class="math inline">\(S_{\text{étalon}}\)</span>), déduisez le facteur de conversion : <span class="math display">\[k = \frac{S_{\text{étalon}}}{A_{\text{étalon, px}}} \quad (\text{en unité réelle}^2 / \text{pixel}^2)\]</span> 4. <strong>Calcul et restitution :</strong> Calculez la surface réelle de chaque cellule (<span class="math inline">\(S_i = k \cdot A_{i,\text{px}}\)</span>), annotez chaque cellule directement sur l’image originale avec son numéro de label et sa surface (<code>cv2.putText</code> au niveau du centroïde), puis exportez un tableau récapitulatif (console ou CSV).</p>
-</div>
-</div>
 <hr>
 </section>
-<section id="références-complémentaires" class="level2" data-number="8.5">
-<h2 data-number="8.5" class="anchored" data-anchor-id="références-complémentaires"><span class="header-section-number">8.5</span> Références complémentaires</h2>
+<section id="références-complémentaires" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="références-complémentaires"><span class="header-section-number">8.7</span> Références complémentaires</h2>
 <ul>
 <li><a href="http://k-sience.blogspot.com/2017/06/object-counting-using-connected.html">Object Counting using Connected Component Labeling (k-sience)</a></li>
 <li><a href="https://iq.opengenus.org/connected-component-labeling/">Connected Component Labeling — OpenGenus IQ</a></li>
@@ -1165,184 +1224,246 @@ window.Quarto = {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./10_use_cases_industrie.html" class="pagination-link" aria-label="Use cases">
-        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Use cases</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./10_use_cases_industrie.html" class="pagination-link" aria-label="Études de cas (Use Cases)">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Études de cas (Use Cases)</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Labellisation</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>La **labellisation** (*Connected-Component Labeling* ou *CCL*) consiste à identifier et regrouper dans une image binaire (noir et blanc) tous les pixels actifs connectés entre eux, afin d'attribuer un identifiant entier unique (un *label*) à chaque objet distinct.</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>Cette étape marque la transition entre le traitement d'images de bas niveau (pixels, morphologie) et l'analyse de scène : une fois chaque forme isolée et indexée, elle peut être mesurée (aire, périmètre, centre de gravité) ou transmise individuellement à un algorithme d'intelligence artificielle pour la reconnaissance d'objets (*Object Detection*) ou la reconnaissance optique de caractères (*OCR*).</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note title="Lien avec le chapitre précédent"}</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>La labellisation est très sensible au bruit : un pixel blanc isolé créera un faux objet, une fine fissure coupera un objet en deux labels distincts, et un pont parasite fusionnera deux objets voisins. En pratique, la labellisation est presque toujours précédée d'un nettoyage par **ouverture** et/ou **fermeture morphologique**.</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">## Notion de connexité</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>Pour décider si deux pixels actifs appartiennent au même objet, il faut définir leur relation de voisinage :</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**4-connexité :** un pixel est connecté uniquement à ses 4 voisins orthogonaux (haut, bas, gauche, droite).</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**8-connexité :** un pixel est connecté à ses 8 voisins (orthogonaux + diagonaux).</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>::: {layout-ncol=2}</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **1** | $p$ | **1** <span class="pp">|</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>: 4-connexité</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **1** | **1** | **1** <span class="pp">|</span></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **1** | $p$ | **1** <span class="pp">|</span></span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **1** | **1** | **1** <span class="pp">|</span></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>: 8-connexité</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>Le choix de la connexité modifie directement le nombre d'objets détectés : deux pixels qui ne se touchent que par un coin forment **2 objets** en 4-connexité, mais **1 seul objet** en 8-connexité.</span>
-<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="fu">## L'algorithme classique en deux passes (*Two-Pass Algorithm*)</span></span>
-<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>Pour des raisons de performance et de gestion de pile mémoire (éviter un débordement de récursion lors d'un parcours en profondeur sur de grandes images), l'algorithme de référence parcourt l'image de manière séquentielle (de gauche à droite, de haut en bas) en deux passes, couplées à une structure d'union-recherche (*Union-Find* / table d'équivalence) :</span>
-<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Passe 1 (Étiquetage provisoire et enregistrement des équivalences) :**</span>
-<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>   Pour chaque pixel actif $p$, on examine ses voisins déjà visités (en 4-connexité : voisin du **haut** et voisin de **gauche**) :</span>
-<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Si aucun voisin n'est labellisé : on crée un nouveau label provisoire.</span>
-<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Si un seul voisin (ou plusieurs de même label) est labellisé : $p$ hérite de ce label.</span>
-<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Si deux voisins portent des labels différents (par exemple <span class="in">`1`</span> et <span class="in">`2`</span>) : $p$ prend le plus petit label (<span class="in">`1`</span>) et on enregistre l'équivalence <span class="in">`2 ≡ 1`</span> dans la table d'équivalence.</span>
-<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Passe 2 (Résolution des conflits) :**</span>
-<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>   On parcourt à nouveau l'image et on remplace chaque label provisoire par son représentant minimal dans la table d'équivalence (puis on renumérote éventuellement les labels de manière contiguë : <span class="in">`1, 2, 3...`</span>).</span>
-<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a><span class="fu">### Exemple chiffré (en 4-connexité)</span></span>
-<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>Considérons une forme en « U » (qui provoque une fusion tardive de deux branches) accompagnée d'un segment indépendant en bas :</span>
-<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>::: {layout-ncol=3}</span>
-<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span></span>
-<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span></span>
-<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | 0 | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | 0 | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | **1** | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | **1** <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>: 1. Image binaire d'entrée</span>
-<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span></span>
-<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span></span>
-<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 1 <span class="pp">|</span> 0 <span class="pp">|</span> 2 <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 1 <span class="pp">|</span> 0 <span class="pp">|</span> 2 <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 1 <span class="pp">|</span> 1 <span class="pp">|</span> **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 3 <span class="pp">|</span> 3 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>: 2. Passe 1 (<span class="in">`2 ≡ 1`</span>)</span>
-<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span></span>
-<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span></span>
-<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | 0 | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | 0 | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | **1** | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **2** | **2** <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
-<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>: 3. Passe 2 (2 objets)</span>
-<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>*Observation :* Lors de la passe 1, les deux branches verticales du « U » reçoivent d'abord les labels <span class="in">`1`</span> et <span class="in">`2`</span>. Au niveau du pixel <span class="in">`(ligne 2, colonne 3)`</span>, le voisin gauche vaut <span class="in">`1`</span> et le voisin haut vaut <span class="in">`2`</span> : l'algorithme attribue <span class="in">`1`</span> et note <span class="in">`2 ≡ 1`</span>. La passe 2 unifie le « U » sous le label <span class="in">`1`</span> et renumérote l'objet <span class="in">`3`</span> en <span class="in">`2`</span>.</span>
-<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implémentation avec OpenCV</span></span>
-<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>OpenCV implémente des algorithmes optimisés de labellisation (tels que BBDT ou Spaghetti) via deux fonctions :</span>
-<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="in">`cv2.connectedComponents(img, connectivity=8)`</span> : renvoie le nombre de labels et la matrice des labels.</span>
-<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="in">`cv2.connectedComponentsWithStats(img, connectivity=8)`</span> : renvoie en plus la boîte englobante (*bounding box*), l'aire en pixels et le centroïde de chaque composante.</span>
-<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>**Convention importante :** le label `0` désigne toujours le **fond noir**. Les objets détectés sont numérotés de <span class="in">`1`</span> à <span class="in">`nb_labels - 1`</span>.</span>
-<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
-<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
-<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Chargement et binarisation (objets en blanc sur fond noir)</span></span>
-<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> cv2.imread(<span class="st">'objets.png'</span>, cv2.IMREAD_GRAYSCALE)</span>
-<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>_, binaire <span class="op">=</span> cv2.threshold(img, <span class="dv">127</span>, <span class="dv">255</span>, cv2.THRESH_BINARY)</span>
-<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Labellisation avec statistiques géométriques</span></span>
-<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>nb_labels, labels, stats, centroids <span class="op">=</span> cv2.connectedComponentsWithStats(</span>
-<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a>    binaire, connectivity<span class="op">=</span><span class="dv">8</span></span>
-<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Nombre d'objets détectés (hors fond) : </span><span class="sc">{</span>nb_labels <span class="op">-</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Parcours des objets (on ignore le label 0 qui est le fond)</span></span>
-<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label_id <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, nb_labels):</span>
-<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> stats[label_id, cv2.CC_STAT_LEFT]</span>
-<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> stats[label_id, cv2.CC_STAT_TOP]</span>
-<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> stats[label_id, cv2.CC_STAT_WIDTH]</span>
-<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> stats[label_id, cv2.CC_STAT_HEIGHT]</span>
-<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a>    aire <span class="op">=</span> stats[label_id, cv2.CC_STAT_AREA]</span>
-<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a>    cx, cy <span class="op">=</span> centroids[label_id]</span>
-<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Objet #</span><span class="sc">{</span>label_id<span class="sc">}</span><span class="ss"> | Aire : </span><span class="sc">{</span>aire<span class="sc">}</span><span class="ss"> px² | Boîte : (</span><span class="sc">{</span>x<span class="sc">}</span><span class="ss">, </span><span class="sc">{</span>y<span class="sc">}</span><span class="ss">, </span><span class="sc">{</span>w<span class="sc">}</span><span class="ss">, </span><span class="sc">{</span>h<span class="sc">}</span><span class="ss">) | Centre : (</span><span class="sc">{</span>cx<span class="sc">:.1f}</span><span class="ss">, </span><span class="sc">{</span>cy<span class="sc">:.1f}</span><span class="ss">)"</span>)</span>
-<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Extraction de l'objet isolé (masque propre + découpage)</span></span>
-<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a>    masque_objet <span class="op">=</span> (labels[y:y<span class="op">+</span>h, x:x<span class="op">+</span>w] <span class="op">==</span> label_id).astype(np.uint8) <span class="op">*</span> <span class="dv">255</span></span>
-<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a>    cv2.imwrite(<span class="ss">f"objet_</span><span class="sc">{</span>label_id<span class="sc">}</span><span class="ss">.png"</span>, masque_objet)</span>
-<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercices et Projet</span></span>
-<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a>::: {.callout-important title="Exercices : Extraction d'objets et prétraitement"}</span>
-<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Extraction automatique de formes :**</span>
-<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a>   Labellisez les différentes formes présentes dans l'image <span class="in">`formes_geometriques.gif`</span> et sauvegardez automatiquement chacune d'entre elles dans un fichier image séparé (<span class="in">`forme_1.png`</span>, <span class="in">`forme_2.png`</span>, etc.).</span>
-<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a>   *Veillez à ce que chaque fichier exporté ne contienne que la forme concernée (et non les morceaux d'une forme voisine qui empièterait sur sa boîte englobante).*</span>
-<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Segmentation d'une grille de « Mots Mêlés » :**</span>
-<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a>   En vous appuyant sur le principe du *Connected-Component Labeling* ([Wikipedia : Connected-component labeling](https://en.wikipedia.org/wiki/Connected-component_labeling)), chargez une grille de « Mots Mêlés » numérisée (`mots_meles.jpg`), **faites disparaître la grille** puis attribuez un label unique à chacune des lettres.</span>
-<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a>   </span>
-<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a>   *Indices :*</span>
-<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Pensez à inverser l'image si les lettres sont noires sur fond blanc (<span class="in">`cv2.THRESH_BINARY_INV`</span>).</span>
-<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Pour éliminer les lignes horizontales et verticales de la grille sans détruire les lettres, vous pouvez exploiter des **ouvertures morphologiques** avec des éléments structurants linéaires (un noyau très large et fin pour isoler les lignes horizontales, un noyau très haut et fin pour les lignes verticales), puis soustraire la grille détectée de l'image binaire.</span>
-<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Alternativement, observez si la grille forme une unique composante connexe de très grande surface par rapport aux lettres !</span>
-<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip title="Note technique : Lire un fichier .gif en Python"}</span>
-<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a>La fonction <span class="in">`cv2.imread()`</span> d'OpenCV ne prend pas toujours en charge le format <span class="in">`.gif`</span> nativement et peut renvoyer <span class="in">`None`</span>. Pour charger <span class="in">`formes_geometriques.gif`</span>, utilisez soit <span class="in">`PIL.Image`</span> (Pillow) converti en tableau NumPy, soit la première frame via <span class="in">`cv2.VideoCapture('formes_geometriques.gif')`</span>.</span>
-<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a>::: {.callout-important title="Projet : Planimétrie cellulaire (<span class="in">`Planimeter.png`</span>)"}</span>
-<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a>L'objectif de ce projet est de réaliser un outil automatisé de mesure de surface réelle à partir d'une image de microscopie ou de planimétrie.</span>
-<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a>À partir de l'image <span class="in">`Planimeter.png`</span> :</span>
-<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Prétraitement :** Binarisez l'image et appliquez les opérations morphologiques appropriées pour fermer les contours éventuels, combler les trous internes des cellules et supprimer le bruit résiduel.</span>
-<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Labellisation :** Isolez individuellement toutes les cellules ainsi que l'**étalon carré** situé en bas de page.</span>
-<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Calibration métrique :** Mesurez l'aire en pixels ($A_{\text{étalon, px}}$) de l'étalon carré. Connaissant sa surface physique réelle ($S_{\text{étalon}}$), déduisez le facteur de conversion :</span>
-<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a>   $$k = \frac{S_{\text{étalon}}}{A_{\text{étalon, px}}} \quad (\text{en unité réelle}^2 / \text{pixel}^2)$$</span>
-<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Calcul et restitution :** Calculez la surface réelle de chaque cellule ($S_i = k \cdot A_{i,\text{px}}$), annotez chaque cellule directement sur l'image originale avec son numéro de label et sa surface (<span class="in">`cv2.putText`</span> au niveau du centroïde), puis exportez un tableau récapitulatif (console ou CSV).</span>
-<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a><span class="fu">## Références complémentaires</span></span>
-<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-171"><a href="#cb2-171" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="co">[</span><span class="ot">Object Counting using Connected Component Labeling (k-sience)</span><span class="co">](http://k-sience.blogspot.com/2017/06/object-counting-using-connected.html)</span></span>
-<span id="cb2-172"><a href="#cb2-172" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="co">[</span><span class="ot">Connected Component Labeling — OpenGenus IQ</span><span class="co">](https://iq.opengenus.org/connected-component-labeling/)</span></span>
-<span id="cb2-173"><a href="#cb2-173" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="co">[</span><span class="ot">Connected-component labeling — Wikipédia</span><span class="co">](https://en.wikipedia.org/wiki/Connected-component_labeling)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Labellisation</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>La **labellisation** (*Connected-Component Labeling* ou *CCL*) consiste à identifier et regrouper dans une image binaire (noir et blanc) tous les pixels actifs connectés entre eux, afin d'attribuer un identifiant entier unique (un *label*) à chaque objet distinct.</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>Cette étape marque la transition entre le traitement d'images de bas niveau (pixels, morphologie) et l'analyse de scène : une fois chaque forme isolée et indexée, elle peut être mesurée (aire, périmètre, centre de gravité) ou transmise individuellement à un algorithme d'intelligence artificielle pour la reconnaissance d'objets (*Object Detection*) ou la reconnaissance optique de caractères (*OCR*).</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note title="Lien avec le chapitre précédent"}</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>La labellisation est très sensible au bruit : un pixel blanc isolé créera un faux objet, une fine fissure coupera un objet en deux labels distincts, et un pont parasite fusionnera deux objets voisins. En pratique, la labellisation est presque toujours précédée d'un nettoyage par **ouverture** et/ou **fermeture morphologique**.</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="fu">## Notion de connexité</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>Pour décider si deux pixels actifs appartiennent au même objet, il faut définir leur relation de voisinage :</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**4-connexité :** un pixel est connecté uniquement à ses 4 voisins orthogonaux (haut, bas, gauche, droite).</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**8-connexité :** un pixel est connecté à ses 8 voisins (orthogonaux + diagonaux).</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>::: {layout-ncol=2}</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **1** | $p$ | **1** <span class="pp">|</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>: 4-connexité</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **1** | **1** | **1** <span class="pp">|</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **1** | $p$ | **1** <span class="pp">|</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **1** | **1** | **1** <span class="pp">|</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>: 8-connexité</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>Le choix de la connexité modifie directement le nombre d'objets détectés : deux pixels qui ne se touchent que par un coin forment **2 objets** en 4-connexité, mais **1 seul objet** en 8-connexité.</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="fu">## L'algorithme classique en deux passes (*Two-Pass Algorithm*)</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>Pour des raisons de performance et de gestion de pile mémoire (éviter un débordement de récursion lors d'un parcours en profondeur sur de grandes images), l'algorithme de référence parcourt l'image de manière séquentielle (de gauche à droite, de haut en bas) en deux passes, couplées à une structure d'union-recherche (*Union-Find* / table d'équivalence) :</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Passe 1 (Étiquetage provisoire et enregistrement des équivalences) :**</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>   Pour chaque pixel actif $p$, on examine ses voisins déjà visités (en 4-connexité : voisin du **haut** et voisin de **gauche**) :</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Si aucun voisin n'est labellisé : on crée un nouveau label provisoire.</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Si un seul voisin (ou plusieurs de même label) est labellisé : $p$ hérite de ce label.</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Si deux voisins portent des labels différents (par exemple <span class="in">`1`</span> et <span class="in">`2`</span>) : $p$ prend le plus petit label (<span class="in">`1`</span>) et on enregistre l'équivalence <span class="in">`2 ≡ 1`</span> dans la table d'équivalence.</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Passe 2 (Résolution des conflits) :**</span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>   On parcourt à nouveau l'image et on remplace chaque label provisoire par son représentant minimal dans la table d'équivalence (puis on renumérote éventuellement les labels de manière contiguë : <span class="in">`1, 2, 3...`</span>).</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a><span class="fu">### Exemple chiffré (en 4-connexité)</span></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>Considérons une forme en « U » (qui provoque une fusion tardive de deux branches) accompagnée d'un segment indépendant en bas :</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>::: {layout-ncol=3}</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span></span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span></span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | 0 | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | 0 | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | **1** | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | **1** <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>: 1. Image binaire d'entrée</span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span></span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span></span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 1 <span class="pp">|</span> 0 <span class="pp">|</span> 2 <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 1 <span class="pp">|</span> 0 <span class="pp">|</span> 2 <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 1 <span class="pp">|</span> 1 <span class="pp">|</span> **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 3 <span class="pp">|</span> 3 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a>: 2. Passe 1 (<span class="in">`2 ≡ 1`</span>)</span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span>   <span class="pp">|</span></span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span>:-:<span class="pp">|</span></span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | 0 | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | 0 | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **1** | **1** | **1** <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 0 <span class="pp">|</span> **2** | **2** <span class="pp">|</span> 0 <span class="pp">|</span> 0 <span class="pp">|</span></span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a>: 3. Passe 2 (2 objets)</span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a>*Observation :* Lors de la passe 1, les deux branches verticales du « U » reçoivent d'abord les labels <span class="in">`1`</span> et <span class="in">`2`</span>. Au niveau du pixel <span class="in">`(ligne 2, colonne 3)`</span>, le voisin gauche vaut <span class="in">`1`</span> et le voisin haut vaut <span class="in">`2`</span> : l'algorithme attribue <span class="in">`1`</span> et note <span class="in">`2 ≡ 1`</span>. La passe 2 unifie le « U » sous le label <span class="in">`1`</span> et renumérote l'objet <span class="in">`3`</span> en <span class="in">`2`</span>.</span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implémentation avec OpenCV</span></span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>OpenCV implémente des algorithmes optimisés de labellisation (tels que BBDT ou Spaghetti) via deux fonctions :</span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="in">`cv2.connectedComponents(img, connectivity=8)`</span> : renvoie le nombre de labels et la matrice des labels.</span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="in">`cv2.connectedComponentsWithStats(img, connectivity=8)`</span> : renvoie en plus la boîte englobante (*bounding box*), l'aire en pixels et le centroïde de chaque composante.</span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1"></a>**Convention importante :** le label `0` désigne toujours le **fond noir**. Les objets détectés sont numérotés de <span class="in">`1`</span> à <span class="in">`nb_labels - 1`</span>.</span>
+<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
+<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Chargement et binarisation (objets en blanc sur fond noir)</span></span>
+<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> cv2.imread(<span class="st">'objets.png'</span>, cv2.IMREAD_GRAYSCALE)</span>
+<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1"></a>_, binaire <span class="op">=</span> cv2.threshold(img, <span class="dv">127</span>, <span class="dv">255</span>, cv2.THRESH_BINARY)</span>
+<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Labellisation avec statistiques géométriques</span></span>
+<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1"></a>nb_labels, labels, stats, centroids <span class="op">=</span> cv2.connectedComponentsWithStats(</span>
+<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1"></a>    binaire, connectivity<span class="op">=</span><span class="dv">8</span></span>
+<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Nombre d'objets détectés (hors fond) : </span><span class="sc">{</span>nb_labels <span class="op">-</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-118"><a href="#cb4-118" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Parcours des objets (on ignore le label 0 qui est le fond)</span></span>
+<span id="cb4-119"><a href="#cb4-119" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label_id <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, nb_labels):</span>
+<span id="cb4-120"><a href="#cb4-120" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> stats[label_id, cv2.CC_STAT_LEFT]</span>
+<span id="cb4-121"><a href="#cb4-121" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> stats[label_id, cv2.CC_STAT_TOP]</span>
+<span id="cb4-122"><a href="#cb4-122" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> stats[label_id, cv2.CC_STAT_WIDTH]</span>
+<span id="cb4-123"><a href="#cb4-123" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> stats[label_id, cv2.CC_STAT_HEIGHT]</span>
+<span id="cb4-124"><a href="#cb4-124" aria-hidden="true" tabindex="-1"></a>    aire <span class="op">=</span> stats[label_id, cv2.CC_STAT_AREA]</span>
+<span id="cb4-125"><a href="#cb4-125" aria-hidden="true" tabindex="-1"></a>    cx, cy <span class="op">=</span> centroids[label_id]</span>
+<span id="cb4-126"><a href="#cb4-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-127"><a href="#cb4-127" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Objet #</span><span class="sc">{</span>label_id<span class="sc">}</span><span class="ss"> | Aire : </span><span class="sc">{</span>aire<span class="sc">}</span><span class="ss"> px² | Boîte : (</span><span class="sc">{</span>x<span class="sc">}</span><span class="ss">, </span><span class="sc">{</span>y<span class="sc">}</span><span class="ss">, </span><span class="sc">{</span>w<span class="sc">}</span><span class="ss">, </span><span class="sc">{</span>h<span class="sc">}</span><span class="ss">) | Centre : (</span><span class="sc">{</span>cx<span class="sc">:.1f}</span><span class="ss">, </span><span class="sc">{</span>cy<span class="sc">:.1f}</span><span class="ss">)"</span>)</span>
+<span id="cb4-128"><a href="#cb4-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-129"><a href="#cb4-129" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Extraction de l'objet isolé (masque propre + découpage)</span></span>
+<span id="cb4-130"><a href="#cb4-130" aria-hidden="true" tabindex="-1"></a>    masque_objet <span class="op">=</span> (labels[y:y<span class="op">+</span>h, x:x<span class="op">+</span>w] <span class="op">==</span> label_id).astype(np.uint8) <span class="op">*</span> <span class="dv">255</span></span>
+<span id="cb4-131"><a href="#cb4-131" aria-hidden="true" tabindex="-1"></a>    cv2.imwrite(<span class="ss">f"objet_</span><span class="sc">{</span>label_id<span class="sc">}</span><span class="ss">.png"</span>, masque_objet)</span>
+<span id="cb4-132"><a href="#cb4-132" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-133"><a href="#cb4-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-134"><a href="#cb4-134" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-135"><a href="#cb4-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-136"><a href="#cb4-136" aria-hidden="true" tabindex="-1"></a>Voici les compléments à insérer dans votre chapitre sur la labellisation :</span>
+<span id="cb4-137"><a href="#cb4-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-138"><a href="#cb4-138" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-139"><a href="#cb4-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-140"><a href="#cb4-140" aria-hidden="true" tabindex="-1"></a><span class="fu">## Visualisation des labels</span></span>
+<span id="cb4-141"><a href="#cb4-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-142"><a href="#cb4-142" aria-hidden="true" tabindex="-1"></a>Lors de vos premiers tests, vous constaterez rapidement un phénomène déroutant : si vous tentez d'afficher directement la matrice <span class="in">`labels`</span> renvoyée par OpenCV avec <span class="in">`cv2.imshow()`</span>, **l'image apparaît entièrement noire**.</span>
+<span id="cb4-143"><a href="#cb4-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-144"><a href="#cb4-144" aria-hidden="true" tabindex="-1"></a>::: {.callout-warning title="Pourquoi l'affichage naïf échoue ?"}</span>
+<span id="cb4-145"><a href="#cb4-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-146"><a href="#cb4-146" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Le problème de type :** La matrice `labels` n'est pas en 8 bits (`uint8`), mais en **entiers 32 bits signés (`int32`)** pour pouvoir gérer plus de 255 objets.</span>
+<span id="cb4-147"><a href="#cb4-147" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Le problème d'échelle :** Le fond vaut <span class="in">`0`</span>, le premier objet vaut <span class="in">`1`</span>, le second vaut <span class="in">`2`</span>, le troisième <span class="in">`3`</span>, etc. Sur une échelle de 0 à 255, les niveaux de gris <span class="in">`1`</span>, <span class="in">`2`</span> ou <span class="in">`3`</span> sont rigoureusement impossibles à distinguer du noir à l'œil nu.</span>
+<span id="cb4-148"><a href="#cb4-148" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-149"><a href="#cb4-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-150"><a href="#cb4-150" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Solution : Colorisation par Table de Correspondance (LUT)</span></span>
+<span id="cb4-151"><a href="#cb4-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-152"><a href="#cb4-152" aria-hidden="true" tabindex="-1"></a>Pour inspecter visuellement le résultat d'une labellisation, la méthode standard consiste à attribuer une couleur aléatoire distincte à chaque label, en veillant à ce que le label <span class="in">`0`</span> (le fond) reste strictement noir (<span class="in">`[0, 0, 0]`</span>).</span>
+<span id="cb4-153"><a href="#cb4-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-154"><a href="#cb4-154" aria-hidden="true" tabindex="-1"></a>Puisque nous disposons du nombre exact de labels <span class="in">`nb_labels`</span>, nous pouvons pré-calculer cette table de correspondance en NumPy et l'appliquer instantanément :</span>
+<span id="cb4-155"><a href="#cb4-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-156"><a href="#cb4-156" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb4-157"><a href="#cb4-157" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
+<span id="cb4-158"><a href="#cb4-158" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb4-159"><a href="#cb4-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-160"><a href="#cb4-160" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Labellisation</span></span>
+<span id="cb4-161"><a href="#cb4-161" aria-hidden="true" tabindex="-1"></a>nb_labels, labels, stats, centroids <span class="op">=</span> cv2.connectedComponentsWithStats(binaire)</span>
+<span id="cb4-162"><a href="#cb4-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-163"><a href="#cb4-163" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Création d'une table de couleurs aléatoires (une couleur par label)</span></span>
+<span id="cb4-164"><a href="#cb4-164" aria-hidden="true" tabindex="-1"></a>np.random.seed(<span class="dv">42</span>)  <span class="co"># Pour avoir toujours les mêmes couleurs à chaque exécution</span></span>
+<span id="cb4-165"><a href="#cb4-165" aria-hidden="true" tabindex="-1"></a>couleurs <span class="op">=</span> np.random.randint(<span class="dv">50</span>, <span class="dv">255</span>, size<span class="op">=</span>(nb_labels, <span class="dv">3</span>), dtype<span class="op">=</span>np.uint8)</span>
+<span id="cb4-166"><a href="#cb4-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-167"><a href="#cb4-167" aria-hidden="true" tabindex="-1"></a><span class="co"># Règle cruciale : le fond (label 0) doit impérativement rester noir</span></span>
+<span id="cb4-168"><a href="#cb4-168" aria-hidden="true" tabindex="-1"></a>couleurs[<span class="dv">0</span>] <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]</span>
+<span id="cb4-169"><a href="#cb4-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-170"><a href="#cb4-170" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Application de la table de correspondance par indexation directe (LUT)</span></span>
+<span id="cb4-171"><a href="#cb4-171" aria-hidden="true" tabindex="-1"></a>img_labels_colores <span class="op">=</span> couleurs[labels]</span>
+<span id="cb4-172"><a href="#cb4-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-173"><a href="#cb4-173" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Affichage et sauvegarde</span></span>
+<span id="cb4-174"><a href="#cb4-174" aria-hidden="true" tabindex="-1"></a>cv2.imshow(<span class="st">"Objets labellisés"</span>, img_labels_colores)</span>
+<span id="cb4-175"><a href="#cb4-175" aria-hidden="true" tabindex="-1"></a>cv2.waitKey(<span class="dv">0</span>)</span>
+<span id="cb4-176"><a href="#cb4-176" aria-hidden="true" tabindex="-1"></a>cv2.destroyAllWindows()</span>
+<span id="cb4-177"><a href="#cb4-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-178"><a href="#cb4-178" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-179"><a href="#cb4-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-180"><a href="#cb4-180" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-181"><a href="#cb4-181" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-182"><a href="#cb4-182" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limites de la labellisation et ouverture : vers la segmentation avancée</span></span>
+<span id="cb4-183"><a href="#cb4-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-184"><a href="#cb4-184" aria-hidden="true" tabindex="-1"></a>Bien que la labellisation soit un outil fondamental, elle se heurte à deux limites majeures en vision par ordinateur :</span>
+<span id="cb4-185"><a href="#cb4-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-186"><a href="#cb4-186" aria-hidden="true" tabindex="-1"></a><span class="fu">### Le problème des objets en contact (Le Watershed)</span></span>
+<span id="cb4-187"><a href="#cb4-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-188"><a href="#cb4-188" aria-hidden="true" tabindex="-1"></a>La labellisation repose entièrement sur la continuité des pixels blancs. Si deux cellules se chevauchent légèrement (dans <span class="in">`Planimeter.png`</span>) ou si deux lettres se touchent à cause d'une bavure d'encre (dans <span class="in">`mots_meles.jpg`</span>), l'algorithme ne verra qu'une seule et unique composante connexe géante.</span>
+<span id="cb4-189"><a href="#cb4-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-190"><a href="#cb4-190" aria-hidden="true" tabindex="-1"></a>Pour séparer ces objets agglomérés, il faut faire appel à la **segmentation par ligne de partage des eaux (*Watershed*)**, qui constitue la suite naturelle de ce cours :</span>
+<span id="cb4-191"><a href="#cb4-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-192"><a href="#cb4-192" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>On calcule d'abord la **Transformée en distance** (<span class="in">`cv2.distanceTransform`</span>) : chaque pixel blanc prend pour valeur sa distance au pixel noir le plus proche. Le centre de chaque objet devient ainsi un "sommet" topographique.</span>
+<span id="cb4-193"><a href="#cb4-193" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>On extrait les maxima locaux pour servir de marqueurs (les germes ou sources).</span>
+<span id="cb4-194"><a href="#cb4-194" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>On applique l'algorithme du **Watershed** (<span class="in">`cv2.watershed`</span>) : on imagine l'image comme un relief topographique inversé que l'on inonde à partir des marqueurs. Aux endroits où les eaux de deux sources distinctes se rencontrent, l'algorithme érige des "digues", découpant proprement les deux objets le long de leur zone de contact naturelle.</span>
+<span id="cb4-195"><a href="#cb4-195" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-196"><a href="#cb4-196" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-197"><a href="#cb4-197" aria-hidden="true" tabindex="-1"></a><span class="in">       Objet fusionné              Transformée en distance              Ligne de partage des eaux</span></span>
+<span id="cb4-198"><a href="#cb4-198" aria-hidden="true" tabindex="-1"></a><span class="in">                                        (Deux sommets)                        (Séparation)</span></span>
+<span id="cb4-199"><a href="#cb4-199" aria-hidden="true" tabindex="-1"></a><span class="in">       [  O === O  ]            =&gt;       [  ▲ ··· ▲  ]           =&gt;           [  O  |  O  ]</span></span>
+<span id="cb4-200"><a href="#cb4-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-201"><a href="#cb4-201" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb4-202"><a href="#cb4-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-203"><a href="#cb4-203" aria-hidden="true" tabindex="-1"></a><span class="fu">### Absence de hiérarchie et de géométrie de frontière</span></span>
+<span id="cb4-204"><a href="#cb4-204" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-205"><a href="#cb4-205" aria-hidden="true" tabindex="-1"></a>La labellisation identifie des *régions*, mais elle n'extrait pas la forme du contour ni les relations d'inclusion (par exemple, un trou à l'intérieur d'un objet, ou un objet dans un trou).</span>
+<span id="cb4-206"><a href="#cb4-206" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-207"><a href="#cb4-207" aria-hidden="true" tabindex="-1"></a>Pour obtenir la structure vectorielle d'un contour, calculer un périmètre exact ou gérer des inclusions d'objets, nous verrons dans le chapitre suivant l'algorithme d'extraction de contours d'OpenCV (<span class="in">`cv2.findContours()`</span>), qui s'appuie sur une structure d'arbre hiérarchique.</span>
+<span id="cb4-208"><a href="#cb4-208" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-209"><a href="#cb4-209" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercices et Projet</span></span>
+<span id="cb4-210"><a href="#cb4-210" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-211"><a href="#cb4-211" aria-hidden="true" tabindex="-1"></a>::: {.callout-important title="Exercices : Extraction d'objets et prétraitement"}</span>
+<span id="cb4-212"><a href="#cb4-212" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Extraction automatique de formes :**</span>
+<span id="cb4-213"><a href="#cb4-213" aria-hidden="true" tabindex="-1"></a>   Labellisez les différentes formes présentes dans l'image <span class="in">`formes_geometriques.gif`</span> et sauvegardez automatiquement chacune d'entre elles dans un fichier image séparé (<span class="in">`forme_1.png`</span>, <span class="in">`forme_2.png`</span>, etc.).</span>
+<span id="cb4-214"><a href="#cb4-214" aria-hidden="true" tabindex="-1"></a>   *Veillez à ce que chaque fichier exporté ne contienne que la forme concernée (et non les morceaux d'une forme voisine qui empièterait sur sa boîte englobante).*</span>
+<span id="cb4-215"><a href="#cb4-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-216"><a href="#cb4-216" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Segmentation d'une grille de « Mots Mêlés » :**</span>
+<span id="cb4-217"><a href="#cb4-217" aria-hidden="true" tabindex="-1"></a>   Chargez une grille de « Mots Mêlés » numérisée (<span class="in">`mots_meles.jpg`</span>), **faites disparaître la grille** puis attribuez un label unique à chacune des lettres.</span>
+<span id="cb4-218"><a href="#cb4-218" aria-hidden="true" tabindex="-1"></a>   </span>
+<span id="cb4-219"><a href="#cb4-219" aria-hidden="true" tabindex="-1"></a>   *Indices :*</span>
+<span id="cb4-220"><a href="#cb4-220" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Pensez à inverser l'image si les lettres sont noires sur fond blanc (<span class="in">`cv2.THRESH_BINARY_INV`</span>).</span>
+<span id="cb4-221"><a href="#cb4-221" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Pour éliminer les lignes horizontales et verticales de la grille sans détruire les lettres, vous pouvez essayer des **ouvertures morphologiques** avec des éléments structurants linéaires (un noyau très large et fin pour isoler les lignes horizontales, un noyau très haut et fin pour les lignes verticales), puis soustraire la grille détectée de l'image binaire.</span>
+<span id="cb4-222"><a href="#cb4-222" aria-hidden="true" tabindex="-1"></a><span class="ss">   * </span>Alternativement, observez si la grille forme une unique composante connexe de très grande surface par rapport aux lettres !</span>
+<span id="cb4-223"><a href="#cb4-223" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-224"><a href="#cb4-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-225"><a href="#cb4-225" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip title="Note technique : Lire un fichier .gif en Python"}</span>
+<span id="cb4-226"><a href="#cb4-226" aria-hidden="true" tabindex="-1"></a>La fonction <span class="in">`cv2.imread()`</span> d'OpenCV ne prend pas toujours en charge le format <span class="in">`.gif`</span> nativement et peut renvoyer <span class="in">`None`</span>. Pour charger <span class="in">`formes_geometriques.gif`</span>, utilisez soit <span class="in">`PIL.Image`</span> (Pillow) converti en tableau NumPy, soit la première frame via <span class="in">`cv2.VideoCapture('formes_geometriques.gif')`</span>.</span>
+<span id="cb4-227"><a href="#cb4-227" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb4-228"><a href="#cb4-228" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-229"><a href="#cb4-229" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-230"><a href="#cb4-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-231"><a href="#cb4-231" aria-hidden="true" tabindex="-1"></a><span class="fu">## Références complémentaires</span></span>
+<span id="cb4-232"><a href="#cb4-232" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-233"><a href="#cb4-233" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="co">[</span><span class="ot">Object Counting using Connected Component Labeling (k-sience)</span><span class="co">](http://k-sience.blogspot.com/2017/06/object-counting-using-connected.html)</span></span>
+<span id="cb4-234"><a href="#cb4-234" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="co">[</span><span class="ot">Connected Component Labeling — OpenGenus IQ</span><span class="co">](https://iq.opengenus.org/connected-component-labeling/)</span></span>
+<span id="cb4-235"><a href="#cb4-235" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span><span class="co">[</span><span class="ot">Connected-component labeling — Wikipédia</span><span class="co">](https://en.wikipedia.org/wiki/Connected-component_labeling)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 
